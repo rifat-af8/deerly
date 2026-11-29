@@ -1089,8 +1089,30 @@
           scanCanvas.width = fin.width; scanCanvas.height = fin.height;
           scanCanvas.getContext("2d").drawImage(fin, 0, 0);
         }
-        /* the page list keeps a fixed height and scrolls inside — bring the
-           selected page's thumbnail into view within the list only */
+        /* exactly 3 thumbnails visible at a time: when there are more than
+           3 pages, cap the list at the combined height of the first three
+           thumbs (+ the two gaps between them) so the rest scroll inside.
+           3 or fewer pages: no cap, everything shows. On phones the list is
+           a wrapping row, so no cap there either. */
+        function fitThumbList(box){
+          if(!box) return;
+          if(window.innerWidth <= 640){ box.style.maxHeight = ""; return; }
+          var kids = box.children;
+          if(kids.length <= 3){ box.style.maxHeight = "none"; return; }
+          var h = 0;
+          for(var i=0;i<3;i++) h += kids[i].offsetHeight;
+          box.style.maxHeight = (h + 20) + "px";
+        }
+        var fitTimer = null;
+        window.addEventListener("resize", function(){
+          clearTimeout(fitTimer);
+          fitTimer = setTimeout(function(){
+            fitThumbList($("thumbs"));
+            fitThumbList($("printThumbs"));
+          }, 120);
+        });
+        /* the page list shows 3 thumbnails and scrolls inside beyond that —
+           bring the selected page's thumbnail into view within the list only */
         function keepThumbVisible(box){
           if(!box || box.scrollHeight <= box.clientHeight) return;
           var on = box.querySelector(".thumb.on"); if(!on) return;
@@ -1117,6 +1139,7 @@
             btn.addEventListener("click", function(){ scan.cur = idx; closeCropEditor(); refreshScanUI(); });
             box.appendChild(btn);
           });
+          fitThumbList(box);
           keepThumbVisible(box);
         }
         /* print preview view: left page list — every page's preview, click to
@@ -1138,6 +1161,7 @@
             box.appendChild(btn);
           });
           $("printPagesLabel").textContent = "মোট " + bn(scan.pages.length) + " পাতা — এখন " + bn(scan.cur+1) + " নম্বর পাতা";
+          fitThumbList(box);
           keepThumbVisible(box);
         }
         function refreshScanUI(){
