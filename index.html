@@ -382,6 +382,8 @@
     .lock-overlay b{font-size:20px;color:#0f172a}
     .lock-overlay p{color:#475569;margin:0}
     .tab[disabled]{opacity:.6;cursor:not-allowed}
+    body.tool-page .hero{display:none}
+    .topbar .mark, .topbar .wordmark{cursor:pointer}
 </style>
   </head>
   <body>
@@ -759,6 +761,7 @@
         /* ================= Tabs ================= */
         function selectTab(name, push){
           var isScan = name === "scan";
+          document.body.classList.add("tool-page");
           $("tab-scan").setAttribute("aria-selected", isScan ? "true" : "false");
           $("tab-passport").setAttribute("aria-selected", isScan ? "false" : "true");
           $("printView").hidden = true;
@@ -767,6 +770,17 @@
           if(push !== false){
             var path = isScan ? "/document-scan" : "/passport-photo";
             try{ history.pushState(null, "", path); }catch(err){}
+          }
+        }
+        function showHome(push){
+          document.body.classList.remove("tool-page");
+          $("tab-scan").setAttribute("aria-selected", "false");
+          $("tab-passport").setAttribute("aria-selected", "false");
+          $("printView").hidden = true;
+          $("panel-scan").hidden = true;
+          $("panel-passport").hidden = true;
+          if(push !== false){
+            try{ history.pushState(null, "", "/"); }catch(err){}
           }
         }
         function tabFromPath(){
@@ -778,11 +792,19 @@
         (function(){
           var initial = tabFromPath();
           if(initial) selectTab(initial, false);
+          else showHome(false);
         })();
         window.addEventListener("popstate", function(){
           var t = tabFromPath();
           if(t) selectTab(t, false);
+          else showHome(false);
         });
+        (function(){
+          var brand = document.querySelector(".topbar");
+          if(brand) brand.addEventListener("click", function(e){
+            if(e.target.closest(".mark") || e.target.closest(".wordmark")) showHome(true);
+          });
+        })();
         $("tab-scan").addEventListener("click", function(){ selectTab("scan"); });
         $("tab-passport").addEventListener("click", function(){ selectTab("passport"); });
         var gotos = document.querySelectorAll("[data-goto]");
