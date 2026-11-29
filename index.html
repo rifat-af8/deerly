@@ -757,14 +757,32 @@
         }
 
         /* ================= Tabs ================= */
-        function selectTab(name){
+        function selectTab(name, push){
           var isScan = name === "scan";
           $("tab-scan").setAttribute("aria-selected", isScan ? "true" : "false");
           $("tab-passport").setAttribute("aria-selected", isScan ? "false" : "true");
           $("printView").hidden = true;
           $("panel-scan").hidden = !isScan;
           $("panel-passport").hidden = isScan;
+          if(push !== false){
+            var path = isScan ? "/document-scan" : "/passport-photo";
+            try{ history.pushState(null, "", path); }catch(err){}
+          }
         }
+        function tabFromPath(){
+          var path = (location.pathname || "/").replace(/\/$/, "");
+          if(path === "/passport-photo") return "passport";
+          if(path === "/document-scan" || path === "/scan") return "scan";
+          return null;
+        }
+        (function(){
+          var initial = tabFromPath();
+          if(initial) selectTab(initial, false);
+        })();
+        window.addEventListener("popstate", function(){
+          var t = tabFromPath();
+          if(t) selectTab(t, false);
+        });
         $("tab-scan").addEventListener("click", function(){ selectTab("scan"); });
         $("tab-passport").addEventListener("click", function(){ selectTab("passport"); });
         var gotos = document.querySelectorAll("[data-goto]");

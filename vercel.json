@@ -1,0 +1,7 @@
+{
+  "rewrites": [
+    { "source": "/document-scan", "destination": "/index.html" },
+    { "source": "/passport-photo", "destination": "/index.html" },
+    { "source": "/scan", "destination": "/index.html" }
+  ]
+}
