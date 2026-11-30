@@ -592,7 +592,7 @@
               </aside>
               <div class="print-preview" id="printPreviewBox" hidden>
                 <canvas id="printPreviewCanvas" width="420" height="594" aria-label="প্রিন্ট প্রিভিউ — A4 পাতায় ছবির অবস্থান, টেনে সরানো যায়"></canvas>
-                <p class="hint">ছবিটা <b>মাউস বা আঙুল দিয়ে টেনে</b> পাতার যেকোনো জায়গায় বসান — প্রিন্ট ঠিক সেখানেই হবে</p>
+                <p class="hint">ছবিটা <b>টেনে</b> পাতার যেকোনো জায়গায় বসান — <b>কোণার চৌকো ধরে টানলে</b> বড়/ছোট হবে, <b>উপরের গোল হাতল ধরে ঘোরালে</b> ঘুরবে। প্রিন্ট আর PDF-এ ঠিক এভাবেই বসবে</p>
               </div>
               <div class="controls">
                 <div class="ctl-group">
@@ -605,6 +605,10 @@
                   <div class="slider-row" style="margin-top:12px">
                     <label for="scanPrintScale">সাইজ</label><output id="scanPrintScaleOut">১০০%</output>
                     <input type="range" id="scanPrintScale" min="30" max="100" step="5" value="100" disabled />
+                  </div>
+                  <div class="row-btns" style="margin-top:10px">
+                    <span class="ctl-label" style="margin:0">ঘোরানো: <output id="printAngleOut">০°</output></span>
+                    <button type="button" class="btn-small" id="scanPrintStraight" disabled>সোজা করুন (০°)</button>
                   </div>
                   <div class="row-btns" style="margin-top:10px">
                     <button type="button" class="btn-small" id="scanPrintCenter" disabled>
@@ -850,6 +854,7 @@
           if(pg.printScale === undefined) pg.printScale = 100;
           if(pg.printX === undefined) pg.printX = 0;
           if(pg.printY === undefined) pg.printY = 0;
+          if(pg.printAngle === undefined) pg.printAngle = 0;
           return pg;
         }
 
@@ -1045,12 +1050,23 @@
           var iw = pw - 2*mx, ih = ph - 2*my;
           var s = Math.min(iw / imgW, ih / imgH) * ((pp.printScale || 100) / 100);
           var w = imgW * s, h = imgH * s;
+          var ang = (pp.printAngle || 0) * Math.PI / 180;
           var cx = pw / 2 + (pp.printX || 0) * iw;
           var cy = ph / 2 + (pp.printY || 0) * ih;
           var x = cx - w / 2, y = cy - h / 2;
-          if(w >= iw) x = mx; else x = Math.min(pw - mx - w, Math.max(mx, x));
-          if(h >= ih) y = my; else y = Math.min(ph - my - h, Math.max(my, y));
-          return { x:x, y:y, w:w, h:h, iw:iw, ih:ih, mx:mx, my:my };
+          if(!ang){
+            if(w >= iw) x = mx; else x = Math.min(pw - mx - w, Math.max(mx, x));
+            if(h >= ih) y = my; else y = Math.min(ph - my - h, Math.max(my, y));
+            cx = x + w / 2; cy = y + h / 2;
+            return { x:x, y:y, w:w, h:h, iw:iw, ih:ih, mx:mx, my:my, angle:0, cx:cx, cy:cy, bw:w, bh:h };
+          }
+          /* rotated: keep the rotated bounding box inside the printable area */
+          var ca = Math.abs(Math.cos(ang)), sa = Math.abs(Math.sin(ang));
+          var bw = w * ca + h * sa, bh = w * sa + h * ca;
+          if(bw >= iw) cx = pw / 2; else cx = Math.min(mx + iw - bw / 2, Math.max(mx + bw / 2, cx));
+          if(bh >= ih) cy = ph / 2; else cy = Math.min(my + ih - bh / 2, Math.max(my + bh / 2, cy));
+          return { x:cx - w / 2, y:cy - h / 2, w:w, h:h, iw:iw, ih:ih, mx:mx, my:my,
+                   angle: pp.printAngle || 0, cx:cx, cy:cy, bw:bw, bh:bh };
         }
         /* the cleaned page is warped once and cached, so dragging the print
            preview stays smooth instead of re-warping on every pointer move */
@@ -1085,12 +1101,50 @@
           ctx.moveTo(pl.mx, cv.height / 2); ctx.lineTo(pl.mx + pl.iw, cv.height / 2);
           ctx.stroke();
           ctx.restore();
-          ctx.drawImage(fin, pl.x, pl.y, pl.w, pl.h);
-          var ppNow = pagePrint(pg);
-          var centred = Math.abs(ppNow.printX || 0) < 0.001 && Math.abs(ppNow.printY || 0) < 0.001;
-          ctx.strokeStyle = centred ? "#0e7d8c" : "#9aa7a2"; ctx.lineWidth = 2;
-          ctx.strokeRect(pl.x, pl.y, pl.w, pl.h);
-          previewGeom = { x: pl.x, y: pl.y, w: pl.w, h: pl.h, iw: pl.iw, ih: pl.ih, cw: cv.width, ch: cv.height };
+          /* draw the image rotated around its centre */
+          var angR = (pl.angle || 0) * Math.PI / 180;
+          ctx.save();
+          ctx.translate(pl.cx, pl.cy);
+          ctx.rotate(angR);
+          ctx.drawImage(fin, -pl.w / 2, -pl.h / 2, pl.w, pl.h);
+          ctx.restore();
+          /* free-transform handles: selection frame + 4 corner resize
+             squares + a rotate handle above the top edge */
+          function rotPt(lx, ly){
+            var ca = Math.cos(angR), sa = Math.sin(angR);
+            return { x: pl.cx + lx * ca - ly * sa, y: pl.cy + lx * sa + ly * ca };
+          }
+          var corners = [rotPt(-pl.w/2,-pl.h/2), rotPt(pl.w/2,-pl.h/2), rotPt(pl.w/2,pl.h/2), rotPt(-pl.w/2,pl.h/2)];
+          var topC = rotPt(0, -pl.h / 2);
+          var rotH = rotPt(0, -pl.h / 2 - 30);
+          rotH.x = Math.min(cv.width - 12, Math.max(12, rotH.x));
+          rotH.y = Math.min(cv.height - 12, Math.max(12, rotH.y));
+          ctx.save();
+          ctx.strokeStyle = "#0e7d8c"; ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(corners[0].x, corners[0].y);
+          for(var ci=1; ci<4; ci++) ctx.lineTo(corners[ci].x, corners[ci].y);
+          ctx.closePath(); ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.beginPath(); ctx.moveTo(topC.x, topC.y); ctx.lineTo(rotH.x, rotH.y); ctx.stroke();
+          for(var hi=0; hi<4; hi++){
+            ctx.fillStyle = "#ffffff"; ctx.strokeStyle = "#0e7d8c"; ctx.lineWidth = 2;
+            ctx.fillRect(corners[hi].x - 6, corners[hi].y - 6, 12, 12);
+            ctx.strokeRect(corners[hi].x - 6, corners[hi].y - 6, 12, 12);
+          }
+          ctx.beginPath(); ctx.arc(rotH.x, rotH.y, 10, 0, Math.PI * 2);
+          ctx.fillStyle = "#0e7d8c"; ctx.fill();
+          ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(rotH.x, rotH.y, 5, -0.4, Math.PI * 1.35); ctx.stroke();
+          ctx.beginPath();
+          var ah = Math.PI * 1.35;
+          ctx.moveTo(rotH.x + 5 * Math.cos(ah), rotH.y + 5 * Math.sin(ah));
+          ctx.lineTo(rotH.x + 5 * Math.cos(ah) - 4, rotH.y + 5 * Math.sin(ah) - 1);
+          ctx.lineTo(rotH.x + 5 * Math.cos(ah) + 1, rotH.y + 5 * Math.sin(ah) - 4);
+          ctx.closePath(); ctx.fillStyle = "#ffffff"; ctx.fill();
+          ctx.restore();
+          previewGeom = { x: pl.x, y: pl.y, w: pl.w, h: pl.h, iw: pl.iw, ih: pl.ih, cw: cv.width, ch: cv.height,
+                          cx: pl.cx, cy: pl.cy, angle: pl.angle || 0, angleRad: angR, corners: corners, rot: rotH };
         }
         function renderPrintPreview(){
           var box = $("printPreviewBox");
@@ -1117,6 +1171,8 @@
           $("scanPrintScaleOut").textContent = bn(scale) + "%";
           var btns = $("scanPrintSizes").querySelectorAll("button");
           for(var i=0;i<btns.length;i++) btns[i].classList.toggle("on", +btns[i].getAttribute("data-psize") === scale);
+          var angEl = $("printAngleOut");
+          if(angEl && pg0) angEl.textContent = bn(pagePrint(pg0).printAngle || 0) + "°";
         }
         function setPrintScale(v){
           v = Math.min(100, Math.max(30, Math.round(v / 5) * 5));
@@ -1221,6 +1277,7 @@
           $("scanApplyAll").disabled = !has || scan.editing || scan.pages.length < 2;
           $("scanPrintScale").disabled = !has || scan.editing;
           $("scanPrintCenter").disabled = !has || scan.editing;
+          $("scanPrintStraight").disabled = !has || scan.editing;
           $("printCopyAll").disabled = !has || scan.editing || scan.pages.length < 2;
           var psBtns = $("scanPrintSizes").querySelectorAll("button");
           for(var pi=0; pi<psBtns.length; pi++) psBtns[pi].disabled = !has || scan.editing;
@@ -1484,24 +1541,86 @@
             centrePrintImage();
             toast("ছবি পাতার ঠিক মাঝখানে বসে গেছে — উপরে-নিচে, ডানে-বামে সমান");
           });
-          /* drag the image around the print preview with mouse or finger */
+          $("scanPrintStraight").addEventListener("click", function(){
+            var pgS = curPage(); if(!pgS) return;
+            pagePrint(pgS).printAngle = 0;
+            syncPrintSizeUI();
+            if(scan.pages.length && !scan.editing) drawPrintPreview();
+            toast("ছবি সোজা হয়ে গেছে (০°)");
+          });
+          /* free transform on the print preview canvas: drag the image to
+             move it, drag a corner square to resize, drag the round handle
+             above the image to rotate — mouse or finger */
           var ppCv = $("printPreviewCanvas"), ppDrag = null;
+          function ppCanvasPt(e){
+            var rect = ppCv.getBoundingClientRect();
+            return { x: (e.clientX - rect.left) * (previewGeom.cw / rect.width),
+                     y: (e.clientY - rect.top) * (previewGeom.ch / rect.height) };
+          }
+          function ppDist(a, b){ var dx = a.x - b.x, dy = a.y - b.y; return Math.sqrt(dx * dx + dy * dy); }
+          function ppHit(pt){
+            if(!previewGeom) return null;
+            if(ppDist(pt, previewGeom.rot) < 16) return { mode: "rotate" };
+            for(var i=0; i<4; i++){
+              if(ppDist(pt, previewGeom.corners[i]) < 14) return { mode: "resize", corner: i };
+            }
+            /* inside the (possibly rotated) image? */
+            var dx = pt.x - previewGeom.cx, dy = pt.y - previewGeom.cy;
+            var ca = Math.cos(-previewGeom.angleRad), sa = Math.sin(-previewGeom.angleRad);
+            var lx = dx * ca - dy * sa, ly = dx * sa + dy * ca;
+            if(Math.abs(lx) <= previewGeom.w / 2 && Math.abs(ly) <= previewGeom.h / 2) return { mode: "move" };
+            return null;
+          }
           ppCv.addEventListener("pointerdown", function(e){
             if(!scan.pages.length || scan.editing || !previewGeom) return;
+            var pt = ppCanvasPt(e), hit = ppHit(pt);
+            if(!hit) return;
             e.preventDefault();
-            var pgD = curPage(); var ppD = pgD ? pagePrint(pgD) : { printX: 0, printY: 0 };
-            ppDrag = { x: e.clientX, y: e.clientY, ox: ppD.printX || 0, oy: ppD.printY || 0 };
+            var pgD = curPage(); var ppD = pgD ? pagePrint(pgD) : { printX: 0, printY: 0, printScale: 100, printAngle: 0 };
+            ppDrag = { mode: hit.mode, x: e.clientX, y: e.clientY,
+                       ox: ppD.printX || 0, oy: ppD.printY || 0,
+                       cx: previewGeom.cx, cy: previewGeom.cy,
+                       startScale: ppD.printScale || 100,
+                       startDist: ppDist(pt, { x: previewGeom.cx, y: previewGeom.cy }),
+                       startAngle: ppD.printAngle || 0,
+                       startPtr: Math.atan2(pt.y - previewGeom.cy, pt.x - previewGeom.cx) };
             try { ppCv.setPointerCapture(e.pointerId); } catch(err) {}
           });
           ppCv.addEventListener("pointermove", function(e){
-            if(!ppDrag || !previewGeom) return;
-            var rect = ppCv.getBoundingClientRect();
-            var dx = (e.clientX - ppDrag.x) * (previewGeom.cw / rect.width);
-            var dy = (e.clientY - ppDrag.y) * (previewGeom.ch / rect.height);
+            if(!previewGeom) return;
+            var pt = ppCanvasPt(e);
+            if(!ppDrag){
+              /* hover cursor: resize on corners, grab on the rotate handle / image */
+              var hov = ppHit(pt);
+              ppCv.style.cursor = !hov ? "default" : hov.mode === "rotate" ? "grab" :
+                hov.mode === "resize" ? ((hov.corner === 0 || hov.corner === 2) ? "nwse-resize" : "nesw-resize") : "grab";
+              return;
+            }
             var pgM = curPage(); if(!pgM) return;
             var ppM = pagePrint(pgM);
-            ppM.printX = Math.min(0.5, Math.max(-0.5, ppDrag.ox + dx / previewGeom.iw));
-            ppM.printY = Math.min(0.5, Math.max(-0.5, ppDrag.oy + dy / previewGeom.ih));
+            if(ppDrag.mode === "move"){
+              var rect = ppCv.getBoundingClientRect();
+              var dx = (e.clientX - ppDrag.x) * (previewGeom.cw / rect.width);
+              var dy = (e.clientY - ppDrag.y) * (previewGeom.ch / rect.height);
+              ppM.printX = Math.min(0.5, Math.max(-0.5, ppDrag.ox + dx / previewGeom.iw));
+              ppM.printY = Math.min(0.5, Math.max(-0.5, ppDrag.oy + dy / previewGeom.ih));
+            } else if(ppDrag.mode === "resize"){
+              var d = ppDist(pt, { x: ppDrag.cx, y: ppDrag.cy });
+              var ns = Math.min(100, Math.max(30, Math.round(ppDrag.startScale * d / Math.max(8, ppDrag.startDist))));
+              ppM.printScale = ns; scan.printScale = ns;
+              syncPrintSizeUI();
+            } else if(ppDrag.mode === "rotate"){
+              var pa = Math.atan2(pt.y - ppDrag.cy, pt.x - ppDrag.cx);
+              var na = ppDrag.startAngle + (pa - ppDrag.startPtr) * 180 / Math.PI;
+              while(na > 180) na -= 360; while(na <= -180) na += 360;
+              /* snap to straight angles when close */
+              var snaps = [0, 90, -90, 180, -180];
+              for(var si=0; si<snaps.length; si++){
+                if(Math.abs(na - snaps[si]) < 5){ na = snaps[si]; break; }
+              }
+              ppM.printAngle = Math.round(na);
+              syncPrintSizeUI();
+            }
             drawPrintPreview();
           });
           ppCv.addEventListener("pointerup", function(){ ppDrag = null; });
@@ -1522,7 +1641,7 @@
           var sp = pagePrint(src);
           scan.pages.forEach(function(p){
             var t = pagePrint(p);
-            t.printScale = sp.printScale; t.printX = sp.printX; t.printY = sp.printY;
+            t.printScale = sp.printScale; t.printX = sp.printX; t.printY = sp.printY; t.printAngle = sp.printAngle || 0;
           });
           renderPrintPreview();
           toast("এই পাতার প্রিন্ট সেটিং সব " + bn(scan.pages.length) + " পাতায় বসে গেছে");
@@ -1575,10 +1694,24 @@
           scan.pages.forEach(function(pg, idx){
             if(idx > 0) doc.addPage("a4", orient);
             var c = (idx === 0) ? first : renderFinal(pg, 1600, false);
-            var url = c.toDataURL("image/jpeg", 0.92);
             /* same per-page size + dragged position as the print preview */
             var pl = computePlacement(pw, ph, m, m, c.width, c.height, pg);
-            doc.addImage(url, "JPEG", pl.x, pl.y, pl.w, pl.h);
+            if(pl.angle){
+              /* rotate onto a white canvas sized to the rotated bounding
+                 box, then place that box — exactly what the preview shows */
+              var rc = document.createElement("canvas");
+              var mmPerPx = pw / 420;
+              rc.width = Math.max(2, Math.round(pl.bw / mmPerPx));
+              rc.height = Math.max(2, Math.round(pl.bh / mmPerPx));
+              var rx = rc.getContext("2d");
+              rx.fillStyle = "#ffffff"; rx.fillRect(0, 0, rc.width, rc.height);
+              rx.translate(rc.width / 2, rc.height / 2);
+              rx.rotate(pl.angle * Math.PI / 180);
+              rx.drawImage(c, -pl.w / mmPerPx / 2, -pl.h / mmPerPx / 2, pl.w / mmPerPx, pl.h / mmPerPx);
+              doc.addImage(rc.toDataURL("image/jpeg", 0.92), "JPEG", pl.cx - pl.bw / 2, pl.cy - pl.bh / 2, pl.bw, pl.bh);
+            } else {
+              doc.addImage(c.toDataURL("image/jpeg", 0.92), "JPEG", pl.x, pl.y, pl.w, pl.h);
+            }
           });
           return doc;
         }
