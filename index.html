@@ -968,6 +968,20 @@
         }
         function distPt(a,b){ var dx=a.x-b.x, dy=a.y-b.y; return Math.sqrt(dx*dx+dy*dy); }
         function drawTri(ctx, img, s0,s1,s2, d0,d1,d2){
+          /* Seam fix: neighbouring triangles share an edge, and the
+             anti-aliased clip leaves a ~1px gap showing the white
+             background through as faint grid lines. Expand each
+             destination triangle ~1px outward from its centre so the
+             triangles overlap and the seam is painted over. The
+             transform below is still computed from the original
+             corners, so the extra rim samples the correct neighbour
+             pixels. */
+          var ccx=(d0.x+d1.x+d2.x)/3, ccy=(d0.y+d1.y+d2.y)/3;
+          function expPt(pt){
+            var dx=pt.x-ccx, dy=pt.y-ccy, len=Math.sqrt(dx*dx+dy*dy)||1;
+            return { x:pt.x+dx/len, y:pt.y+dy/len };
+          }
+          d0=expPt(d0); d1=expPt(d1); d2=expPt(d2);
           var den = s0.x*(s1.y-s2.y) + s1.x*(s2.y-s0.y) + s2.x*(s0.y-s1.y);
           if(Math.abs(den) < 0.0001) return;
           var a = (d0.x*(s1.y-s2.y) + d1.x*(s2.y-s0.y) + d2.x*(s0.y-s1.y)) / den;
