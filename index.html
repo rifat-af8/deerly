@@ -712,7 +712,6 @@
                     <button type="button" class="btn btn-amber" id="ppRemoveBg" disabled>✨ ব্যাকগ্রাউন্ড রিমুভ করুন</button>
                     <button type="button" class="btn-small" id="ppRestoreBg" hidden>আসল ছবিতে ফিরুন</button>
                   </div>
-                  <p class="hint" style="margin-top:8px">এক ক্লিকে ছবির পেছনের ব্যাকগ্রাউন্ড সরে যাবে — শুধু মানুষটা থাকবে। প্রথমবার AI মডেলটা নামতে একটু সময় লাগবে — সম্পূর্ণ ফ্রি, কোনো টাকা কাটবে না। ছবি আপনার ফোনেই থাকবে, কোথাও যাবে না।</p>
                   <span class="busy" id="ppBusy" hidden></span>
                 </div>
                 <div class="ctl-group">
@@ -2502,7 +2501,7 @@
             return;
           }
           pp.busy = true; syncPPUI();
-          syncPPBusy("AI দিয়ে পরিষ্কার করা হচ্ছে… প্রথমবার মডেল নামছে, একটু সময় লাগবে — সম্পূর্ণ ফ্রি।");
+          syncPPBusy("আপনার ছবি পরিষ্কার করা হচ্ছে, দয়া করে অপেক্ষা করুন।");
           try {
             var src = pp.img;
             var CAP = 512;
