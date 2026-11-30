@@ -746,9 +746,37 @@
                   <label for="idZoomFront">জুম</label><output id="idZoomFrontOut">১০০%</output>
                   <input type="range" id="idZoomFront" min="100" max="300" step="2" value="100" />
                 </div>
+                <div class="ctl-group" style="margin-top:12px">
+                  <span class="ctl-label">ক্রপ — কিনারা কাটা</span>
+                  <div class="row-btns">
+                    <button type="button" class="btn-small" id="idAutoCropFront">অটো ক্রপ</button>
+                    <button type="button" class="btn-small" id="idManualCropFront">ম্যানুয়াল ক্রপ</button>
+                  </div>
+                </div>
+                <div class="ctl-group" style="margin-top:12px">
+                  <span class="ctl-label">রঙ ঠিক করুন</span>
+                  <div class="seg" id="idModesFront">
+                    <button type="button" data-mode="bw">সাদা-কালো</button>
+                    <button type="button" data-mode="color" class="on">রঙিন পরিষ্কার</button>
+                    <button type="button" data-mode="orig">আসল ছবি</button>
+                  </div>
+                  <div class="slider-row" style="margin-top:10px">
+                    <label for="idBrightFront">উজ্জ্বলতা</label><output id="idBrightFrontOut">০</output>
+                    <input type="range" id="idBrightFront" min="-40" max="40" step="1" value="0" />
+                  </div>
+                  <div class="slider-row">
+                    <label for="idContrastFront">কনট্রাস্ট</label><output id="idContrastFrontOut">০</output>
+                    <input type="range" id="idContrastFront" min="-40" max="60" step="1" value="0" />
+                  </div>
+                  <div class="slider-row">
+                    <label for="idDarkenFront">লেখা গাঢ় করা</label><output id="idDarkenFrontOut">০</output>
+                    <input type="range" id="idDarkenFront" min="0" max="100" step="1" value="0" />
+                  </div>
+                </div>
                 <div class="row-btns" style="margin-top:8px">
                   <button type="button" class="btn-small" id="idRotFront">↻ ৯০° ঘোরান</button>
                   <button type="button" class="btn-small" id="idResetFront">অবস্থান রিসেট</button>
+                  <button type="button" class="btn-small" id="idColorResetFront">রঙ রিসেট</button>
                   <label class="change-photo" id="idChangeFrontWrap" hidden>↺ অন্য ছবি নিন
                     <input class="visually-hidden" type="file" id="idFileFront2" accept="image/*" />
                   </label>
@@ -770,13 +798,60 @@
                   <label for="idZoomBack">জুম</label><output id="idZoomBackOut">১০০%</output>
                   <input type="range" id="idZoomBack" min="100" max="300" step="2" value="100" />
                 </div>
+                <div class="ctl-group" style="margin-top:12px">
+                  <span class="ctl-label">ক্রপ — কিনারা কাটা</span>
+                  <div class="row-btns">
+                    <button type="button" class="btn-small" id="idAutoCropBack">অটো ক্রপ</button>
+                    <button type="button" class="btn-small" id="idManualCropBack">ম্যানুয়াল ক্রপ</button>
+                  </div>
+                </div>
+                <div class="ctl-group" style="margin-top:12px">
+                  <span class="ctl-label">রঙ ঠিক করুন</span>
+                  <div class="seg" id="idModesBack">
+                    <button type="button" data-mode="bw">সাদা-কালো</button>
+                    <button type="button" data-mode="color" class="on">রঙিন পরিষ্কার</button>
+                    <button type="button" data-mode="orig">আসল ছবি</button>
+                  </div>
+                  <div class="slider-row" style="margin-top:10px">
+                    <label for="idBrightBack">উজ্জ্বলতা</label><output id="idBrightBackOut">০</output>
+                    <input type="range" id="idBrightBack" min="-40" max="40" step="1" value="0" />
+                  </div>
+                  <div class="slider-row">
+                    <label for="idContrastBack">কনট্রাস্ট</label><output id="idContrastBackOut">০</output>
+                    <input type="range" id="idContrastBack" min="-40" max="60" step="1" value="0" />
+                  </div>
+                  <div class="slider-row">
+                    <label for="idDarkenBack">লেখা গাঢ় করা</label><output id="idDarkenBackOut">০</output>
+                    <input type="range" id="idDarkenBack" min="0" max="100" step="1" value="0" />
+                  </div>
+                </div>
                 <div class="row-btns" style="margin-top:8px">
                   <button type="button" class="btn-small" id="idRotBack">↻ ৯০° ঘোরান</button>
                   <button type="button" class="btn-small" id="idResetBack">অবস্থান রিসেট</button>
+                  <button type="button" class="btn-small" id="idColorResetBack">রঙ রিসেট</button>
                   <label class="change-photo" id="idChangeBackWrap" hidden>↺ অন্য ছবি নিন
                     <input class="visually-hidden" type="file" id="idFileBack2" accept="image/*" />
                   </label>
                 </div>
+              </div>
+            </div>
+
+            <div class="crop-box" id="idCropBox" hidden>
+              <div class="crop-wrap" id="idCropWrap">
+                <img id="idCropImg" alt="ক্রপ করার আসল ছবি" />
+                <svg id="idCropSvg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                  <polygon id="idCropPoly" points="" fill="rgba(240,168,50,.16)" stroke="#f0a832" stroke-width="0.7" vector-effect="non-scaling-stroke"></polygon>
+                </svg>
+                <button type="button" class="handle" data-h="0" aria-label="উপরের বাম কোণা"></button>
+                <button type="button" class="handle" data-h="1" aria-label="উপরের ডান কোণা"></button>
+                <button type="button" class="handle" data-h="2" aria-label="নিচের ডান কোণা"></button>
+                <button type="button" class="handle" data-h="3" aria-label="নিচের বাম কোণা"></button>
+              </div>
+              <p class="hint" style="text-align:center">হলুদ কোণাগুলো <b>টেনে</b> কার্ডের ঠিক কিনারায় বসান, তারপর <b>ক্রপ প্রয়োগ করুন</b> চাপুন।</p>
+              <div class="row-btns">
+                <button type="button" class="btn-small" id="idCropAuto">অটো ক্রপ আবার করুন</button>
+                <button type="button" class="btn-small" id="idCropCancel">বাতিল</button>
+                <button type="button" class="btn btn-amber" id="idCropApply" style="flex:1">ক্রপ প্রয়োগ করুন</button>
               </div>
             </div>
 
@@ -788,6 +863,7 @@
               <div class="row-btns">
                 <button type="button" class="btn btn-ghost" id="idDownloadPdf" disabled>PDF সেভ করুন</button>
                 <button type="button" class="btn btn-ghost" id="idPrint" disabled>প্রিন্ট</button>
+                <button type="button" class="btn btn-ghost" id="idCopyFrontToBack" disabled>সামনের রঙ পেছনে কপি করুন</button>
               </div>
               <p class="hint">দুই পাশের যেকোনো একটা দিলেও আউটপুট বানানো যাবে — খালি পাশটা সাদা থাকবে। ছবি <b>টেনে</b> ঠিক জায়গায় বসান, জুম দিয়ে বড়/ছোট করুন।</p>
             </div>
@@ -2087,20 +2163,50 @@
            Front on top, back below, on one A4 output page. */
         var IDCW = 700, IDCH = 441; /* 85.60 / 53.98 ratio */
         var idc = {
-          front: { img: null, base: 1, zoom: 1, ox: 0, oy: 0 },
-          back:  { img: null, base: 1, zoom: 1, ox: 0, oy: 0 }
+          front: { img: null, base: 1, zoom: 1, ox: 0, oy: 0, bright: 0, contrast: 0, darken: 0, mode: "color", ver: 0, dataURL: "", _fin: null, _finSig: "" },
+          back:  { img: null, base: 1, zoom: 1, ox: 0, oy: 0, bright: 0, contrast: 0, darken: 0, mode: "color", ver: 0, dataURL: "", _fin: null, _finSig: "" }
         };
+        /* color adjustments, same engine as the document scan tool:
+           the side is rendered once into a processed canvas (cached),
+           so the editor, the output sheet and the PDF all show the
+           same cleaned-up image. */
+        function idFilter(side){
+          var b = 100 + (+side.bright), c = 100 + (+side.contrast);
+          if(side.mode === "bw") return "grayscale(1) contrast(" + Math.max(20, c+30) + "%) brightness(" + Math.min(165, b+10) + "%)";
+          if(side.mode === "color") return "saturate(1.3) contrast(" + Math.max(20, c+12) + "%) brightness(" + Math.min(155, b+4) + "%)";
+          return "contrast(" + c + "%) brightness(" + b + "%)";
+        }
+        function idFin(side){
+          if(!side.img) return null;
+          var sig = side.ver + "|" + side.bright + "|" + side.contrast + "|" + side.darken + "|" + side.mode;
+          if(side._fin && side._finSig === sig) return side._fin;
+          var img = side.img;
+          var maxD = 2000;
+          var sc = Math.min(1, maxD / Math.max(img.naturalWidth, img.naturalHeight));
+          var w = Math.max(2, Math.round(img.naturalWidth * sc)), h = Math.max(2, Math.round(img.naturalHeight * sc));
+          var cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+          var ctx = cv.getContext("2d");
+          ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, w, h);
+          try { ctx.filter = idFilter(side); } catch(e) {}
+          ctx.drawImage(img, 0, 0, w, h);
+          try { ctx.filter = "none"; } catch(e) {}
+          applyTextDarken(cv, side.darken);
+          side._fin = cv; side._finSig = sig;
+          return cv;
+        }
         var idSheet = $("idSheetCanvas");
         function drawIdSideTo(ctx, x, y, w, h, side){
           var r = w / IDCW;
           ctx.save();
           ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
           ctx.fillStyle = "#ffffff"; ctx.fillRect(x, y, w, h);
-          if(side.img){
-            var dw = side.img.naturalWidth * side.base * side.zoom * r;
-            var dh = side.img.naturalHeight * side.base * side.zoom * r;
+          var src = side.img ? (idFin(side) || side.img) : null;
+          if(src){
+            var iw = src.naturalWidth || src.width, ih = src.naturalHeight || src.height;
+            var dw = iw * side.base * side.zoom * r;
+            var dh = ih * side.base * side.zoom * r;
             var cx = x + w / 2 + side.ox * r, cy = y + h / 2 + side.oy * r;
-            ctx.drawImage(side.img, cx - dw / 2, cy - dh / 2, dw, dh);
+            ctx.drawImage(src, cx - dw / 2, cy - dh / 2, dw, dh);
           }
           ctx.restore();
         }
@@ -2134,16 +2240,33 @@
           $("idDownloadJpg").disabled = !any;
           $("idDownloadPdf").disabled = !any;
           $("idPrint").disabled = !any;
+          $("idCopyFrontToBack").disabled = !(idc.front.img && idc.back.img);
           if(any) $("idSheetBox").hidden = false;
         }
-        function setIdImage(which, img){
+        function syncIdColorUI(which){
+          var s = idc[which];
+          var pre = which === "front" ? "Front" : "Back";
+          $("idBright" + pre).value = s.bright; $("idBright" + pre + "Out").textContent = bn(s.bright);
+          $("idContrast" + pre).value = s.contrast; $("idContrast" + pre + "Out").textContent = bn(s.contrast);
+          $("idDarken" + pre).value = s.darken; $("idDarken" + pre + "Out").textContent = bn(s.darken);
+          var btns = $("idModes" + pre).querySelectorAll("button");
+          for(var i=0; i<btns.length; i++) btns[i].classList.toggle("on", btns[i].getAttribute("data-mode") === s.mode);
+        }
+        function setIdImage(which, img, resetAdj){
           var s = idc[which];
           s.img = img;
-          s.base = Math.max(IDCW / img.naturalWidth, IDCH / img.naturalHeight);
+          s.dataURL = img.src || "";
+          s.ver = (s.ver || 0) + 1;
+          if(resetAdj){
+            s.bright = 0; s.contrast = 0; s.darken = 0; s.mode = "color";
+          }
+          var fin = idFin(s);
+          s.base = Math.max(IDCW / fin.width, IDCH / fin.height);
           s.zoom = 1; s.ox = 0; s.oy = 0;
           var pre = which === "front" ? "Front" : "Back";
           $("idZoom" + pre).value = 100;
           $("idZoom" + pre + "Out").textContent = bn(100) + "%";
+          syncIdColorUI(which);
           $("idDrop" + pre).hidden = true;
           $("idCanvas" + pre).hidden = false;
           $("idChange" + pre + "Wrap").hidden = false;
@@ -2152,9 +2275,9 @@
         }
         function wireIdSide(which){
           var pre = which === "front" ? "Front" : "Back";
-          wireDrop($("idDrop" + pre), $("idFile" + pre), function(f){ loadImageFile(f, function(img){ setIdImage(which, img); }); });
+          wireDrop($("idDrop" + pre), $("idFile" + pre), function(f){ loadImageFile(f, function(img){ setIdImage(which, img, true); }); });
           $("idFile" + pre + "2").addEventListener("change", function(){
-            if(this.files && this.files[0]) loadImageFile(this.files[0], function(img){ setIdImage(which, img); });
+            if(this.files && this.files[0]) loadImageFile(this.files[0], function(img){ setIdImage(which, img, true); });
             this.value = "";
           });
           $("idZoom" + pre).addEventListener("input", function(){
@@ -2179,8 +2302,47 @@
             ctx.rotate(Math.PI / 2);
             ctx.drawImage(s.img, -s.img.naturalWidth / 2, -s.img.naturalHeight / 2);
             var img = new Image();
-            img.onload = function(){ setIdImage(which, img); toast("ছবি ৯০° ঘোরানো হয়েছে"); };
+            img.onload = function(){ setIdImage(which, img, false); toast("ছবি ৯০° ঘোরানো হয়েছে"); };
             img.src = cv.toDataURL("image/jpeg", 0.92);
+          });
+          /* ---- crop: same auto-detect + warp engine as the scan tool ---- */
+          $("idAutoCrop" + pre).addEventListener("click", function(){
+            var s = idc[which];
+            if(!s.img) return;
+            var found = autoDetectCorners(s.img);
+            if(found){ idWarpCrop(which, found); toast("অটো ক্রপ হয়ে গেছে"); }
+            else { toast("কিনারা ধরা যায়নি — ম্যানুয়াল ক্রপ চেষ্টা করুন"); openIdCrop(which); }
+          });
+          $("idManualCrop" + pre).addEventListener("click", function(){ openIdCrop(which); });
+          /* ---- color: same modes + sliders as the scan tool ---- */
+          var modeBtns = $("idModes" + pre).querySelectorAll("button");
+          for(var mi=0; mi<modeBtns.length; mi++){
+            (function(btn){
+              btn.addEventListener("click", function(){
+                if(!idc[which].img) return;
+                idc[which].mode = btn.getAttribute("data-mode");
+                syncIdColorUI(which);
+                renderIdSide(which);
+              });
+            })(modeBtns[mi]);
+          }
+          function wireIdSlider(id, key){
+            $(id).addEventListener("input", function(){
+              if(!idc[which].img) return;
+              idc[which][key] = +this.value;
+              $(id + "Out").textContent = bn(this.value);
+              renderIdSide(which);
+            });
+          }
+          wireIdSlider("idBright" + pre, "bright");
+          wireIdSlider("idContrast" + pre, "contrast");
+          wireIdSlider("idDarken" + pre, "darken");
+          $("idColorReset" + pre).addEventListener("click", function(){
+            var s = idc[which];
+            s.bright = 0; s.contrast = 0; s.darken = 0; s.mode = "color";
+            syncIdColorUI(which);
+            renderIdSide(which);
+            toast("রঙের সেটিং আগের মতো করা হয়েছে");
           });
           var cvEl = $("idCanvas" + pre), drag = null;
           cvEl.addEventListener("pointerdown", function(e){
@@ -2200,6 +2362,82 @@
         }
         wireIdSide("front");
         wireIdSide("back");
+        /* ---- ID card manual crop editor (same 4-corner pattern as scan) ---- */
+        var idCrop = null, idCropDrag = null;
+        function idWarpCrop(which, pts){
+          var s = idc[which]; if(!s.img) return;
+          var warped = warpPage({ img: s.img, corners: pts }, 1600, false);
+          var img = new Image();
+          img.onload = function(){ setIdImage(which, img, false); };
+          img.src = warped.toDataURL("image/jpeg", 0.92);
+        }
+        function syncIdCropOverlay(){
+          if(!idCrop) return;
+          var pts = idCrop.pts.map(function(p){ return (p.x*100).toFixed(2) + "," + (p.y*100).toFixed(2); }).join(" ");
+          $("idCropPoly").setAttribute("points", pts);
+          var handles = $("idCropWrap").querySelectorAll(".handle");
+          for(var i=0;i<handles.length;i++){
+            handles[i].style.left = (idCrop.pts[i].x*100) + "%";
+            handles[i].style.top = (idCrop.pts[i].y*100) + "%";
+          }
+        }
+        function openIdCrop(which){
+          var s = idc[which]; if(!s.img) return;
+          idCrop = { which: which, pts: autoDetectCorners(s.img) || [{x:0.02,y:0.02},{x:0.98,y:0.02},{x:0.98,y:0.98},{x:0.02,y:0.98}] };
+          $("idCropImg").src = s.dataURL;
+          $("idCropBox").hidden = false;
+          $("idCropBox").scrollIntoView({ behavior: "smooth", block: "nearest" });
+          setTimeout(syncIdCropOverlay, 30);
+        }
+        function closeIdCrop(){
+          idCrop = null; idCropDrag = null;
+          $("idCropBox").hidden = true;
+        }
+        $("idCropCancel").addEventListener("click", closeIdCrop);
+        $("idCropApply").addEventListener("click", function(){
+          if(!idCrop) return;
+          var w = idCrop.which, pts = idCrop.pts;
+          closeIdCrop();
+          idWarpCrop(w, pts);
+          toast("ক্রপ প্রয়োগ হয়েছে — কার্ড সোজা হয়ে গেছে");
+        });
+        $("idCropAuto").addEventListener("click", function(){
+          if(!idCrop) return;
+          var found = autoDetectCorners(idc[idCrop.which].img);
+          if(found){ idCrop.pts = found; syncIdCropOverlay(); toast("অটো ক্রপে কিনারা পাওয়া গেছে"); }
+          else toast("অটো ক্রপে কিনারা ধরা যায়নি — কোণাগুলো নিজে টেনে বসান");
+        });
+        var idCropHandles = $("idCropWrap").querySelectorAll(".handle");
+        for(var hi=0; hi<idCropHandles.length; hi++){
+          (function(handle){
+            handle.addEventListener("pointerdown", function(e){
+              e.preventDefault();
+              idCropDrag = { i: +handle.getAttribute("data-h") };
+              try { handle.setPointerCapture(e.pointerId); } catch(err) {}
+            });
+            handle.addEventListener("pointermove", function(e){
+              if(!idCropDrag || !idCrop) return;
+              var rect = $("idCropWrap").getBoundingClientRect();
+              var x = (e.clientX - rect.left) / rect.width;
+              var y = (e.clientY - rect.top) / rect.height;
+              idCrop.pts[idCropDrag.i].x = Math.min(1, Math.max(0, x));
+              idCrop.pts[idCropDrag.i].y = Math.min(1, Math.max(0, y));
+              syncIdCropOverlay();
+            });
+            handle.addEventListener("pointerup", function(){ idCropDrag = null; });
+            handle.addEventListener("pointercancel", function(){ idCropDrag = null; });
+          })(idCropHandles[hi]);
+        }
+        $("idCropImg").addEventListener("load", syncIdCropOverlay);
+        /* ---- copy the front side's color settings to the back ---- */
+        $("idCopyFrontToBack").addEventListener("click", function(){
+          if(!idc.front.img || !idc.back.img) return;
+          var f = idc.front, b = idc.back;
+          b.bright = f.bright; b.contrast = f.contrast; b.darken = f.darken; b.mode = f.mode;
+          syncIdColorUI("back");
+          renderIdSide("back");
+          toast("সামনের পাশের রঙের সেটিং পেছনে কপি করা হয়েছে");
+        });
         function buildIdPdf(){
           if(!window.jspdf || !window.jspdf.jsPDF){ toast("PDF বানানোর অংশটা লোড হয়নি — ইন্টারনেট চেক করে আবার চেষ্টা করুন"); return null; }
           var doc = new window.jspdf.jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
