@@ -1687,28 +1687,30 @@
         function buildPDFDoc(){
           if(!window.jspdf || !window.jspdf.jsPDF){ toast("PDF বানানোর অংশটা লোড হয়নি — ইন্টারনেট চেক করে আবার চেষ্টা করুন"); return null; }
           if(!scan.pages.length) return null;
-          var first = renderFinal(scan.pages[0], 1600, false);
+          var first = renderFinal(scan.pages[0], 2480, false);
           var orient = first.width > first.height ? "landscape" : "portrait";
           var doc = new window.jspdf.jsPDF({ orientation: orient, unit: "mm", format: "a4" });
           var pw = doc.internal.pageSize.getWidth(), ph = doc.internal.pageSize.getHeight(), m = 8;
           scan.pages.forEach(function(pg, idx){
             if(idx > 0) doc.addPage("a4", orient);
-            var c = (idx === 0) ? first : renderFinal(pg, 1600, false);
+            var c = (idx === 0) ? first : renderFinal(pg, 2480, false);
             /* same per-page size + dragged position as the print preview */
             var pl = computePlacement(pw, ph, m, m, c.width, c.height, pg);
             if(pl.angle){
               /* rotate onto a white canvas sized to the rotated bounding
-                 box, then place that box — exactly what the preview shows */
+                 box, then place that box — exactly what the preview shows.
+                 The temp canvas keeps the source image's own px-per-mm,
+                 so rotating costs no sharpness. */
+              var pxPerMm = c.width / pl.w;
               var rc = document.createElement("canvas");
-              var mmPerPx = pw / 420;
-              rc.width = Math.max(2, Math.round(pl.bw / mmPerPx));
-              rc.height = Math.max(2, Math.round(pl.bh / mmPerPx));
+              rc.width = Math.max(2, Math.round(pl.bw * pxPerMm));
+              rc.height = Math.max(2, Math.round(pl.bh * pxPerMm));
               var rx = rc.getContext("2d");
               rx.fillStyle = "#ffffff"; rx.fillRect(0, 0, rc.width, rc.height);
               rx.translate(rc.width / 2, rc.height / 2);
               rx.rotate(pl.angle * Math.PI / 180);
-              rx.drawImage(c, -pl.w / mmPerPx / 2, -pl.h / mmPerPx / 2, pl.w / mmPerPx, pl.h / mmPerPx);
-              doc.addImage(rc.toDataURL("image/jpeg", 0.92), "JPEG", pl.cx - pl.bw / 2, pl.cy - pl.bh / 2, pl.bw, pl.bh);
+              rx.drawImage(c, -pl.w * pxPerMm / 2, -pl.h * pxPerMm / 2, pl.w * pxPerMm, pl.h * pxPerMm);
+              doc.addImage(rc.toDataURL("image/jpeg", 0.95), "JPEG", pl.cx - pl.bw / 2, pl.cy - pl.bh / 2, pl.bw, pl.bh);
             } else {
               doc.addImage(c.toDataURL("image/jpeg", 0.92), "JPEG", pl.x, pl.y, pl.w, pl.h);
             }
