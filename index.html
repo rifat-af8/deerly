@@ -386,7 +386,14 @@
     .topbar .mark, .topbar .wordmark{cursor:pointer}
 
     .tools-head, .tabs{display:none}
-    .topnav{display:flex;gap:6px;margin-left:auto;align-items:center}
+    .topnav{display:flex;gap:6px;margin-left:auto;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+    .id-sides{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:14px}
+    @media (max-width:640px){ .id-sides{grid-template-columns:1fr} }
+    .id-side > b{display:block;margin-bottom:8px}
+    .id-frame{position:relative;border-radius:12px;overflow:hidden;background:#eef2f2}
+    .id-frame canvas{display:block;width:100%;height:auto;touch-action:none;cursor:grab}
+    .id-frame canvas:active{cursor:grabbing}
+    .id-frame .drop{min-height:220px}
     .topnav a{padding:8px 14px;border-radius:999px;text-decoration:none;color:var(--ink-soft);font-weight:600;font-size:.95rem;white-space:nowrap}
     .topnav a:hover{background:var(--surface-muted,#eef2f2)}
     .topnav a.active{background:var(--teal);color:#fff}
@@ -403,6 +410,7 @@
           <div class="wordmark en">Deerly</div>
           <nav class="topnav" aria-label="টুলসমূহ">
             <a href="/document-scan" data-nav="scan">ডকুমেন্ট স্ক্যান</a>
+            <a href="/id-card" data-nav="idcard">আইডি কার্ড</a>
             <a href="/passport-photo" data-nav="passport">পাসপোর্ট সাইজ ছবি</a>
           </nav>
           
@@ -415,6 +423,10 @@
               <a class="btn btn-primary" href="#tools" data-goto="scan">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M3 12h18"/></svg>
                 ডকুমেন্ট স্ক্যান করুন
+              </a>
+              <a class="btn btn-ghost" href="#tools" data-goto="idcard">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="11" r="2"/><path d="M5.5 16c.7-1.8 1.7-2.6 3-2.6s2.3.8 3 2.6M14 9.5h5M14 13h5"/></svg>
+                আইডি কার্ড বানান
               </a>
               <a class="btn btn-ghost" href="#tools" data-goto="passport">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.4 3.6-5 7-5s6.2 1.6 7 5"/></svg>
@@ -441,6 +453,10 @@
             <button class="tab" role="tab" id="tab-scan" aria-selected="true" aria-controls="panel-scan" data-tab="scan">
               <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M3 12h18"/></svg></span>
               <span><b>ডকুমেন্ট স্ক্যান</b></span>
+            </button>
+            <button class="tab" role="tab" id="tab-idcard" aria-selected="false" aria-controls="panel-idcard" data-tab="idcard">
+              <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="11" r="2"/><path d="M5.5 16c.7-1.8 1.7-2.6 3-2.6s2.3.8 3 2.6M14 9.5h5M14 13h5"/></svg></span>
+              <span><b>আইডি কার্ড</b></span>
             </button>
             <button class="tab" role="tab" id="tab-passport" aria-selected="false" aria-controls="panel-passport" data-tab="passport">
               <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M6.5 18c1-2.6 3-3.8 5.5-3.8s4.5 1.2 5.5 3.8"/></svg></span>
@@ -704,6 +720,84 @@
               <p class="hint" style="margin-top:10px">প্রিন্টের সময় কাগজ <b>A4</b> আর স্কেল <b>১০০%</b> রাখুন — তাহলে প্রতিটা ছবি ঠিক ৩৫ × ৪৫ মিমি হবে। ড্যাশ দাগ বরাবর কাটলেই হবে।</p>
             </div>
           </div>
+          <!-- ============ ID CARD PANEL ============ -->
+          <div class="panel" id="panel-idcard" role="tabpanel" aria-labelledby="tab-idcard" hidden>
+            <div class="panel-head"><h3>আইডি কার্ড</h3><span class="free">ফ্রি</span></div>
+            <p class="panel-sub">আইডি কার্ডের সামনের আর পেছনের ছবি আলাদা করে দিন — আউটপুটে উপরে সামনেরটা, নিচে পেছনেরটা আসবে। প্রতিটা পাশ ঠিক ৮৫.৬০ × ৫৩.৯৮ মিমি (স্ট্যান্ডার্ড আইডি কার্ড সাইজ)।</p>
+            <ol class="steps">
+              <li><i>১</i>সামনের ছবি দিন</li>
+              <li><i>২</i>পেছনের ছবি দিন</li>
+              <li><i>৩</i>আউটপুট সেভ / প্রিন্ট করুন</li>
+            </ol>
+
+            <div class="id-sides">
+              <div class="id-side">
+                <b>সামনের পাশ</b>
+                <div class="id-frame">
+                  <label class="drop" id="idDropFront">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="11" r="2"/><path d="M5.5 16c.7-1.8 1.7-2.6 3-2.6s2.3.8 3 2.6M14 9.5h5M14 13h5"/></svg>
+                    <b>সামনের ছবি দিন</b>
+                    <span>ছবি তুলুন বা গ্যালারি থেকে নিন</span>
+                    <input class="visually-hidden" type="file" id="idFileFront" accept="image/*" />
+                  </label>
+                  <canvas id="idCanvasFront" width="700" height="441" hidden></canvas>
+                </div>
+                <div class="slider-row" style="margin-top:10px">
+                  <label for="idZoomFront">জুম</label><output id="idZoomFrontOut">১০০%</output>
+                  <input type="range" id="idZoomFront" min="100" max="300" step="2" value="100" />
+                </div>
+                <div class="row-btns" style="margin-top:8px">
+                  <button type="button" class="btn-small" id="idRotFront">↻ ৯০° ঘোরান</button>
+                  <button type="button" class="btn-small" id="idResetFront">অবস্থান রিসেট</button>
+                  <label class="change-photo" id="idChangeFrontWrap" hidden>↺ অন্য ছবি নিন
+                    <input class="visually-hidden" type="file" id="idFileFront2" accept="image/*" />
+                  </label>
+                </div>
+              </div>
+
+              <div class="id-side">
+                <b>পেছনের পাশ</b>
+                <div class="id-frame">
+                  <label class="drop" id="idDropBack">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="11" r="2"/><path d="M5.5 16c.7-1.8 1.7-2.6 3-2.6s2.3.8 3 2.6M14 9.5h5M14 13h5"/></svg>
+                    <b>পেছনের ছবি দিন</b>
+                    <span>ছবি তুলুন বা গ্যালারি থেকে নিন</span>
+                    <input class="visually-hidden" type="file" id="idFileBack" accept="image/*" />
+                  </label>
+                  <canvas id="idCanvasBack" width="700" height="441" hidden></canvas>
+                </div>
+                <div class="slider-row" style="margin-top:10px">
+                  <label for="idZoomBack">জুম</label><output id="idZoomBackOut">১০০%</output>
+                  <input type="range" id="idZoomBack" min="100" max="300" step="2" value="100" />
+                </div>
+                <div class="row-btns" style="margin-top:8px">
+                  <button type="button" class="btn-small" id="idRotBack">↻ ৯০° ঘোরান</button>
+                  <button type="button" class="btn-small" id="idResetBack">অবস্থান রিসেট</button>
+                  <label class="change-photo" id="idChangeBackWrap" hidden>↺ অন্য ছবি নিন
+                    <input class="visually-hidden" type="file" id="idFileBack2" accept="image/*" />
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <div class="actions">
+              <button type="button" class="btn btn-amber" id="idDownloadJpg" disabled>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0 4-4m-4 4-4-4" /><path d="M4 19h16"/></svg>
+                আউটপুট JPG সেভ করুন
+              </button>
+              <div class="row-btns">
+                <button type="button" class="btn btn-ghost" id="idDownloadPdf" disabled>PDF সেভ করুন</button>
+                <button type="button" class="btn btn-ghost" id="idPrint" disabled>প্রিন্ট</button>
+              </div>
+              <p class="hint">দুই পাশের যেকোনো একটা দিলেও আউটপুট বানানো যাবে — খালি পাশটা সাদা থাকবে। ছবি <b>টেনে</b> ঠিক জায়গায় বসান, জুম দিয়ে বড়/ছোট করুন।</p>
+            </div>
+
+            <div class="sheet-box" id="idSheetBox" hidden>
+              <h4>আউটপুট — A4 পাতায় এভাবে আসবে (উপরে সামনের পাশ, নিচে পেছনের পাশ)</h4>
+              <div class="sheet-stage"><canvas id="idSheetCanvas" width="1748" height="2480"></canvas></div>
+              <p class="hint" style="margin-top:10px">প্রিন্টের সময় কাগজ <b>A4</b> আর স্কেল <b>১০০%</b> রাখুন — তাহলে প্রতিটা পাশ ঠিক ৮৫.৬০ × ৫৩.৯৮ মিমি হবে। ড্যাশ দাগ বরাবর কাটলেই হবে।</p>
+            </div>
+          </div>
         </section>
 
         
@@ -775,17 +869,18 @@
 
         /* ================= Tabs ================= */
         function selectTab(name, push){
-          var isScan = name === "scan";
           document.body.classList.add("tool-page");
           var navs = document.querySelectorAll(".topnav a");
           for(var n=0; n<navs.length; n++){ navs[n].classList.toggle("active", navs[n].getAttribute("data-nav") === name); }
-          $("tab-scan").setAttribute("aria-selected", isScan ? "true" : "false");
-          $("tab-passport").setAttribute("aria-selected", isScan ? "false" : "true");
+          $("tab-scan").setAttribute("aria-selected", name === "scan" ? "true" : "false");
+          $("tab-idcard").setAttribute("aria-selected", name === "idcard" ? "true" : "false");
+          $("tab-passport").setAttribute("aria-selected", name === "passport" ? "true" : "false");
           $("printView").hidden = true;
-          $("panel-scan").hidden = !isScan;
-          $("panel-passport").hidden = isScan;
+          $("panel-scan").hidden = name !== "scan";
+          $("panel-idcard").hidden = name !== "idcard";
+          $("panel-passport").hidden = name !== "passport";
           if(push !== false){
-            var path = isScan ? "/document-scan" : "/passport-photo";
+            var path = name === "scan" ? "/document-scan" : name === "idcard" ? "/id-card" : "/passport-photo";
             try{ history.pushState(null, "", path); }catch(err){}
           }
         }
@@ -794,9 +889,11 @@
           var navs2 = document.querySelectorAll(".topnav a");
           for(var n2=0; n2<navs2.length; n2++){ navs2[n2].classList.remove("active"); }
           $("tab-scan").setAttribute("aria-selected", "false");
+          $("tab-idcard").setAttribute("aria-selected", "false");
           $("tab-passport").setAttribute("aria-selected", "false");
           $("printView").hidden = true;
           $("panel-scan").hidden = true;
+          $("panel-idcard").hidden = true;
           $("panel-passport").hidden = true;
           if(push !== false){
             try{ history.pushState(null, "", "/"); }catch(err){}
@@ -805,6 +902,7 @@
         function tabFromPath(){
           var path = (location.pathname || "/").replace(/\/$/, "");
           if(path === "/passport-photo") return "passport";
+          if(path === "/id-card") return "idcard";
           if(path === "/document-scan" || path === "/scan") return "scan";
           return null;
         }
@@ -825,6 +923,7 @@
           });
         })();
         $("tab-scan").addEventListener("click", function(){ selectTab("scan"); });
+        $("tab-idcard").addEventListener("click", function(){ selectTab("idcard"); });
         $("tab-passport").addEventListener("click", function(){ selectTab("passport"); });
         var gotos = document.querySelectorAll("[data-goto]");
         for(var g=0; g<gotos.length; g++){
@@ -1981,6 +2080,169 @@
           drawPassportTo(off.getContext("2d"), 0, 0, 1050, 1350);
           downloadURI(off.toDataURL("image/jpeg", 0.95), "passport-photo.jpg");
           toast("এক কপি ছবি সেভ হয়েছে");
+        });
+
+        /* ================= ID Card tool =================
+           Two sides, each exactly 85.60 x 53.98 mm (standard CR80 card).
+           Front on top, back below, on one A4 output page. */
+        var IDCW = 700, IDCH = 441; /* 85.60 / 53.98 ratio */
+        var idc = {
+          front: { img: null, base: 1, zoom: 1, ox: 0, oy: 0 },
+          back:  { img: null, base: 1, zoom: 1, ox: 0, oy: 0 }
+        };
+        var idSheet = $("idSheetCanvas");
+        function drawIdSideTo(ctx, x, y, w, h, side){
+          var r = w / IDCW;
+          ctx.save();
+          ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+          ctx.fillStyle = "#ffffff"; ctx.fillRect(x, y, w, h);
+          if(side.img){
+            var dw = side.img.naturalWidth * side.base * side.zoom * r;
+            var dh = side.img.naturalHeight * side.base * side.zoom * r;
+            var cx = x + w / 2 + side.ox * r, cy = y + h / 2 + side.oy * r;
+            ctx.drawImage(side.img, cx - dw / 2, cy - dh / 2, dw, dh);
+          }
+          ctx.restore();
+        }
+        function renderIdSheet(){
+          var ctx = idSheet.getContext("2d");
+          ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, idSheet.width, idSheet.height);
+          var cw = 713, ch = 449, gap = 100; /* 85.60 x 53.98 mm at 8.324 px/mm */
+          var x = (idSheet.width - cw) / 2;
+          var y0 = (idSheet.height - (ch * 2 + gap)) / 2;
+          var rows = [["front", y0, "সামনের পাশ"], ["back", y0 + ch + gap, "পেছনের পাশ"]];
+          for(var i=0; i<rows.length; i++){
+            var s = idc[rows[i][0]], yy = rows[i][1];
+            drawIdSideTo(ctx, x, yy, cw, ch, s);
+            ctx.save();
+            ctx.strokeStyle = "#9aa7a2"; ctx.setLineDash([14, 10]); ctx.lineWidth = 2.5;
+            ctx.strokeRect(x, yy, cw, ch);
+            ctx.restore();
+            ctx.fillStyle = "#5b6b66"; ctx.font = "500 34px 'Hind Siliguri', sans-serif"; ctx.textAlign = "center";
+            ctx.fillText(rows[i][2], idSheet.width / 2, yy - 28);
+          }
+        }
+        function renderIdSide(which){
+          var s = idc[which];
+          if(!s.img) return;
+          var cv = which === "front" ? $("idCanvasFront") : $("idCanvasBack");
+          drawIdSideTo(cv.getContext("2d"), 0, 0, IDCW, IDCH, s);
+          renderIdSheet();
+        }
+        function idEnableActions(){
+          var any = !!(idc.front.img || idc.back.img);
+          $("idDownloadJpg").disabled = !any;
+          $("idDownloadPdf").disabled = !any;
+          $("idPrint").disabled = !any;
+          if(any) $("idSheetBox").hidden = false;
+        }
+        function setIdImage(which, img){
+          var s = idc[which];
+          s.img = img;
+          s.base = Math.max(IDCW / img.naturalWidth, IDCH / img.naturalHeight);
+          s.zoom = 1; s.ox = 0; s.oy = 0;
+          var pre = which === "front" ? "Front" : "Back";
+          $("idZoom" + pre).value = 100;
+          $("idZoom" + pre + "Out").textContent = bn(100) + "%";
+          $("idDrop" + pre).hidden = true;
+          $("idCanvas" + pre).hidden = false;
+          $("idChange" + pre + "Wrap").hidden = false;
+          idEnableActions();
+          renderIdSide(which);
+        }
+        function wireIdSide(which){
+          var pre = which === "front" ? "Front" : "Back";
+          wireDrop($("idDrop" + pre), $("idFile" + pre), function(f){ loadImageFile(f, function(img){ setIdImage(which, img); }); });
+          $("idFile" + pre + "2").addEventListener("change", function(){
+            if(this.files && this.files[0]) loadImageFile(this.files[0], function(img){ setIdImage(which, img); });
+            this.value = "";
+          });
+          $("idZoom" + pre).addEventListener("input", function(){
+            idc[which].zoom = this.value / 100;
+            $("idZoom" + pre + "Out").textContent = bn(this.value) + "%";
+            renderIdSide(which);
+          });
+          $("idReset" + pre).addEventListener("click", function(){
+            var s = idc[which];
+            s.zoom = 1; s.ox = 0; s.oy = 0;
+            $("idZoom" + pre).value = 100;
+            $("idZoom" + pre + "Out").textContent = bn(100) + "%";
+            renderIdSide(which);
+          });
+          $("idRot" + pre).addEventListener("click", function(){
+            var s = idc[which];
+            if(!s.img) return;
+            var cv = document.createElement("canvas");
+            cv.width = s.img.naturalHeight; cv.height = s.img.naturalWidth;
+            var ctx = cv.getContext("2d");
+            ctx.translate(cv.width / 2, cv.height / 2);
+            ctx.rotate(Math.PI / 2);
+            ctx.drawImage(s.img, -s.img.naturalWidth / 2, -s.img.naturalHeight / 2);
+            var img = new Image();
+            img.onload = function(){ setIdImage(which, img); toast("ছবি ৯০° ঘোরানো হয়েছে"); };
+            img.src = cv.toDataURL("image/jpeg", 0.92);
+          });
+          var cvEl = $("idCanvas" + pre), drag = null;
+          cvEl.addEventListener("pointerdown", function(e){
+            if(!idc[which].img) return;
+            drag = { x: e.clientX, y: e.clientY, ox: idc[which].ox, oy: idc[which].oy };
+            try { cvEl.setPointerCapture(e.pointerId); } catch(err) {}
+          });
+          cvEl.addEventListener("pointermove", function(e){
+            if(!drag) return;
+            var rect = cvEl.getBoundingClientRect();
+            idc[which].ox = drag.ox + (e.clientX - drag.x) * (IDCW / rect.width);
+            idc[which].oy = drag.oy + (e.clientY - drag.y) * (IDCH / rect.height);
+            renderIdSide(which);
+          });
+          cvEl.addEventListener("pointerup", function(){ drag = null; });
+          cvEl.addEventListener("pointercancel", function(){ drag = null; });
+        }
+        wireIdSide("front");
+        wireIdSide("back");
+        function buildIdPdf(){
+          if(!window.jspdf || !window.jspdf.jsPDF){ toast("PDF বানানোর অংশটা লোড হয়নি — ইন্টারনেট চেক করে আবার চেষ্টা করুন"); return null; }
+          var doc = new window.jspdf.jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+          var W = 85.6, H = 53.98, x = (210 - W) / 2, yF = 40, yB = yF + H + 12;
+          var rows = [["front", yF], ["back", yB]];
+          for(var i=0; i<rows.length; i++){
+            var off = document.createElement("canvas");
+            off.width = 856; off.height = 540; /* 10 px/mm */
+            drawIdSideTo(off.getContext("2d"), 0, 0, 856, 540, idc[rows[i][0]]);
+            doc.addImage(off.toDataURL("image/jpeg", 0.95), "JPEG", x, rows[i][1], W, H);
+            try {
+              doc.setDrawColor(150, 150, 150);
+              doc.setLineDashPattern([3, 2], 0);
+              doc.rect(x, rows[i][1], W, H);
+              doc.setLineDashPattern([], 0);
+            } catch(e) {}
+          }
+          return doc;
+        }
+        $("idDownloadJpg").addEventListener("click", function(){
+          if(!idc.front.img && !idc.back.img) return;
+          renderIdSheet();
+          downloadURI(idSheet.toDataURL("image/jpeg", 0.92), "id-card.jpg");
+          toast("আইডি কার্ডের আউটপুট JPG সেভ হয়েছে");
+        });
+        $("idDownloadPdf").addEventListener("click", function(){
+          var doc = buildIdPdf(); if(!doc) return;
+          doc.save("id-card.pdf");
+          toast("আইডি কার্ডের PDF সেভ হয়েছে");
+        });
+        $("idPrint").addEventListener("click", function(){
+          var doc = buildIdPdf(); if(!doc) return;
+          var blob = doc.output("blob");
+          var url = URL.createObjectURL(blob);
+          var win = null;
+          try { win = window.open(url, "_blank"); } catch(e) {}
+          if(win){
+            toast("PDF নতুন ট্যাবে খুলেছে — সেখান থেকে প্রিন্ট করুন");
+          } else {
+            downloadBlob(blob, "id-card.pdf");
+            toast("নতুন ট্যাব খোলা যায়নি — PDF সেভ করে দেওয়া হলো, ফাইলটা খুলে প্রিন্ট করুন");
+          }
+          setTimeout(function(){ URL.revokeObjectURL(url); }, 60000);
         });
       })();
     </script>
