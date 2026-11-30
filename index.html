@@ -2345,7 +2345,7 @@
         $("ppRemoveBg").addEventListener("click", async function(){
           if(!pp.img || pp.busy) return;
           pp.busy = true; syncPPUI();
-          syncPPBusy("AI মডেল নামছে… প্রথমবার একটু সময় লাগবে — সম্পূর্ণ ফ্রি, কোনো টাকা কাটবে না।");
+          syncPPBusy("প্রথমবার একটু সময় লাগবে — দয়া করে অপেক্ষা করুন");
           try {
             if(!ppBgLib){
               var mod = await import("https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm");
@@ -2357,7 +2357,7 @@
             var out = await ppBgLib(blob, {
               output: { format: "image/png", quality: 0.95 },
               progress: function(key, cur, tot){
-                if(tot > 0) syncPPBusy("ব্যাকগ্রাউন্ড সরানো হচ্ছে… " + bn(Math.round(cur / tot * 100)) + "%");
+                if(tot > 0) syncPPBusy("ব্যাকগ্রাউন্ড রিমুভ হচ্ছে " + bn(Math.round(cur / tot * 100)) + "%");
               }
             });
             var url = URL.createObjectURL(out);
@@ -2374,7 +2374,7 @@
             pp.mask = mc; pp.bgRemoved = true;
             URL.revokeObjectURL(url);
             syncPPUI(); renderPP();
-            toast("ব্যাকগ্রাউন্ড সরে গেছে — এবার পেছনে কালার বসান");
+            toast("ব্যাকগ্রাউন্ড রিমুভ হয়ে গেছে");
           } catch(err){
             toast("ব্যাকগ্রাউন্ড সরানো যায়নি — ইন্টারনেট চেক করে আবার চেষ্টা করুন");
           }
