@@ -2210,23 +2210,27 @@
           }
           ctx.restore();
         }
-        function renderIdSheet(){
-          var ctx = idSheet.getContext("2d");
-          ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, idSheet.width, idSheet.height);
+        function drawIdSheetTo(ctx, W, H, withDashes){
+          ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, H);
           var cw = 713, ch = 449, gap = 100; /* 85.60 x 53.98 mm at 8.324 px/mm */
-          var x = (idSheet.width - cw) / 2;
-          var y0 = (idSheet.height - (ch * 2 + gap)) / 2;
+          var x = (W - cw) / 2;
+          var y0 = (H - (ch * 2 + gap)) / 2;
           var rows = [["front", y0, "সামনের পাশ"], ["back", y0 + ch + gap, "পেছনের পাশ"]];
           for(var i=0; i<rows.length; i++){
             var s = idc[rows[i][0]], yy = rows[i][1];
             drawIdSideTo(ctx, x, yy, cw, ch, s);
-            ctx.save();
-            ctx.strokeStyle = "#9aa7a2"; ctx.setLineDash([14, 10]); ctx.lineWidth = 2.5;
-            ctx.strokeRect(x, yy, cw, ch);
-            ctx.restore();
+            if(withDashes){
+              ctx.save();
+              ctx.strokeStyle = "#9aa7a2"; ctx.setLineDash([14, 10]); ctx.lineWidth = 2.5;
+              ctx.strokeRect(x, yy, cw, ch);
+              ctx.restore();
+            }
             ctx.fillStyle = "#5b6b66"; ctx.font = "500 34px 'Hind Siliguri', sans-serif"; ctx.textAlign = "center";
-            ctx.fillText(rows[i][2], idSheet.width / 2, yy - 28);
+            ctx.fillText(rows[i][2], W / 2, yy - 28);
           }
+        }
+        function renderIdSheet(){
+          drawIdSheetTo(idSheet.getContext("2d"), idSheet.width, idSheet.height, true);
         }
         function renderIdSide(which){
           var s = idc[which];
@@ -2441,26 +2445,23 @@
         function buildIdPdf(){
           if(!window.jspdf || !window.jspdf.jsPDF){ toast("PDF বানানোর অংশটা লোড হয়নি — ইন্টারনেট চেক করে আবার চেষ্টা করুন"); return null; }
           var doc = new window.jspdf.jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
-          var W = 85.6, H = 53.98, x = (210 - W) / 2, yF = 40, yB = yF + H + 12;
+          var W = 85.6, H = 53.98, gap = 12, x = (210 - W) / 2;
+          var yF = (297 - (H * 2 + gap)) / 2, yB = yF + H + gap; /* vertically centred, like the preview */
           var rows = [["front", yF], ["back", yB]];
           for(var i=0; i<rows.length; i++){
             var off = document.createElement("canvas");
             off.width = 856; off.height = 540; /* 10 px/mm */
             drawIdSideTo(off.getContext("2d"), 0, 0, 856, 540, idc[rows[i][0]]);
             doc.addImage(off.toDataURL("image/jpeg", 0.95), "JPEG", x, rows[i][1], W, H);
-            try {
-              doc.setDrawColor(150, 150, 150);
-              doc.setLineDashPattern([3, 2], 0);
-              doc.rect(x, rows[i][1], W, H);
-              doc.setLineDashPattern([], 0);
-            } catch(e) {}
           }
           return doc;
         }
         $("idDownloadJpg").addEventListener("click", function(){
           if(!idc.front.img && !idc.back.img) return;
-          renderIdSheet();
-          downloadURI(idSheet.toDataURL("image/jpeg", 0.92), "id-card.jpg");
+          var off = document.createElement("canvas");
+          off.width = idSheet.width; off.height = idSheet.height;
+          drawIdSheetTo(off.getContext("2d"), off.width, off.height, false);
+          downloadURI(off.toDataURL("image/jpeg", 0.92), "id-card.jpg");
           toast("আইডি কার্ডের আউটপুট JPG সেভ হয়েছে");
         });
         $("idDownloadPdf").addEventListener("click", function(){
