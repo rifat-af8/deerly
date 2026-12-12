@@ -777,6 +777,26 @@
       .id-copy-btn{width:100%;margin-top:14px}
       .id-copy-btn:disabled{opacity:.4}
     }
+    /* ===== In-page camera (ID card) ===== */
+    .cam-overlay{position:fixed;inset:0;z-index:90;background:#000;display:flex;flex-direction:column}
+    .cam-overlay[hidden]{display:none}
+    .cam-overlay video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+    .cam-top{position:relative;z-index:2;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 14px) 14px 26px;background:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,0));color:#fff}
+    .cam-top span{flex:1;text-align:center;font-weight:600;font-size:1.02rem}
+    .cam-icon-btn{width:42px;height:42px;border:0;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;display:grid;place-items:center;cursor:pointer;padding:0;flex:none}
+    .cam-icon-btn svg{width:20px;height:20px}
+    .cam-mid{position:relative;z-index:2;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:0 16px}
+    .cam-guide{position:relative;width:min(92vw,560px);aspect-ratio:85.6/53.98;border:2px solid rgba(255,255,255,.9);border-radius:12px;box-shadow:0 0 0 9999px rgba(0,0,0,.45)}
+    .cam-guide i{position:absolute;width:26px;height:26px;border:4px solid #f0a832}
+    .cam-guide .tl{top:-4px;left:-4px;border-right:0;border-bottom:0;border-top-left-radius:12px}
+    .cam-guide .tr{top:-4px;right:-4px;border-left:0;border-bottom:0;border-top-right-radius:12px}
+    .cam-guide .bl{bottom:-4px;left:-4px;border-right:0;border-top:0;border-bottom-left-radius:12px}
+    .cam-guide .br{bottom:-4px;right:-4px;border-left:0;border-top:0;border-bottom-right-radius:12px}
+    .cam-hint{position:relative;z-index:2;color:#fff;font-weight:600;text-shadow:0 1px 8px rgba(0,0,0,.7);margin:0}
+    .cam-bottom{position:relative;z-index:2;display:flex;justify-content:center;padding:18px 0 calc(env(safe-area-inset-bottom,0px) + 30px);background:linear-gradient(0deg,rgba(0,0,0,.55),rgba(0,0,0,0))}
+    .cam-shot{width:74px;height:74px;border-radius:50%;border:5px solid #fff;background:transparent;display:grid;place-items:center;cursor:pointer;padding:0}
+    .cam-shot span{width:56px;height:56px;border-radius:50%;background:#fff;display:block;transition:transform .12s ease}
+    .cam-shot:active span{transform:scale(.88);background:#14b8a6}
 </style>
   </head>
   <body>
@@ -1373,7 +1393,7 @@
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="11" r="2"/><path d="M5.5 16c.7-1.8 1.7-2.6 3-2.6s2.3.8 3 2.6M14 9.5h5M14 13h5"/></svg>
                     <b>সামনের ছবি দিন</b>
                     <div class="drop-btns">
-                      <label class="btn-small drop-btn cam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="14" r="3.5"/></svg>ছবি তুলুন<input class="visually-hidden" type="file" id="idFileFrontCam" accept="image/*" capture="environment" /></label>
+                      <button type="button" class="btn-small drop-btn cam" data-id-cam="front"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="14" r="3.5"/></svg>ছবি তুলুন</button><input class="visually-hidden" type="file" id="idFileFrontCam" accept="image/*" capture="environment" />
                       <label class="btn-small drop-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m4 17 5-4 4 3 3-2 4 3"/></svg>গ্যালারি থেকে নিন<input class="visually-hidden" type="file" id="idFileFront" accept="image/*" /></label>
                     </div>
                   </div>
@@ -1428,7 +1448,7 @@
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="11" r="2"/><path d="M5.5 16c.7-1.8 1.7-2.6 3-2.6s2.3.8 3 2.6M14 9.5h5M14 13h5"/></svg>
                     <b>পেছনের ছবি দিন</b>
                     <div class="drop-btns">
-                      <label class="btn-small drop-btn cam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="14" r="3.5"/></svg>ছবি তুলুন<input class="visually-hidden" type="file" id="idFileBackCam" accept="image/*" capture="environment" /></label>
+                      <button type="button" class="btn-small drop-btn cam" data-id-cam="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="14" r="3.5"/></svg>ছবি তুলুন</button><input class="visually-hidden" type="file" id="idFileBackCam" accept="image/*" capture="environment" />
                       <label class="btn-small drop-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m4 17 5-4 4 3 3-2 4 3"/></svg>গ্যালারি থেকে নিন<input class="visually-hidden" type="file" id="idFileBack" accept="image/*" /></label>
                     </div>
                   </div>
@@ -1597,6 +1617,22 @@
           <span>Deerly — দ্রুত আর সহজে, ফোন থেকেই।</span>
           
         </footer>
+      </div>
+    </div>
+
+    <div class="cam-overlay" id="camOverlay" hidden>
+      <video id="camVideo" autoplay playsinline muted></video>
+      <div class="cam-top">
+        <button type="button" class="cam-icon-btn" id="camClose" aria-label="বন্ধ করুন"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+        <span id="camTitle">কার্ডের ছবি তুলুন</span>
+        <button type="button" class="cam-icon-btn" id="camFlip" aria-label="ক্যামেরা বদলান"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1M20.8 3.8v4.4h-4.4"/></svg></button>
+      </div>
+      <div class="cam-mid">
+        <div class="cam-guide" id="camGuide"><i class="tl"></i><i class="tr"></i><i class="bl"></i><i class="br"></i></div>
+        <p class="cam-hint">কার্ডটা ফ্রেমের ভেতরে ধরুন</p>
+      </div>
+      <div class="cam-bottom">
+        <button type="button" class="cam-shot" id="camShot" aria-label="ছবি তুলুন"><span></span></button>
       </div>
     </div>
 
@@ -2981,7 +3017,7 @@
             $("idAppMenu").classList.remove("open");
             $("idAppChangeSheet").classList.toggle("open");
           });
-          $("idAppChangeCam").addEventListener("click", function(){ $("idAppChangeSheet").classList.remove("open"); $("idFile" + idPre() + "2Cam").click(); });
+          $("idAppChangeCam").addEventListener("click", function(){ $("idAppChangeSheet").classList.remove("open"); openIdCamera(idAppSide); });
           $("idAppChangeGal").addEventListener("click", function(){ $("idAppChangeSheet").classList.remove("open"); $("idFile" + idPre() + "2").click(); });
           $("idAppOutput").addEventListener("click", function(){ document.body.classList.add("id-output-open"); });
           $("idOutputClose").addEventListener("click", function(){ document.body.classList.remove("id-output-open"); });
@@ -2999,6 +3035,86 @@
             });
           }
           window.addEventListener("resize", updateIdApp);
+        })();
+        /* ---- in-page camera for ID card (avoids Android low-memory kill) ---- */
+        var camStream = null, camSide = "front", camFacing = "environment";
+        function stopCamTracks(){
+          if(camStream){ camStream.getTracks().forEach(function(tr){ tr.stop(); }); camStream = null; }
+          var v = $("camVideo"); if(v) v.srcObject = null;
+        }
+        function closeIdCamera(){
+          stopCamTracks();
+          $("camOverlay").hidden = true;
+        }
+        function startCam(){
+          stopCamTracks();
+          navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: camFacing }, width: { ideal: 1920 }, height: { ideal: 1080 } },
+            audio: false
+          }).then(function(stream){
+            camStream = stream;
+            var v = $("camVideo");
+            v.srcObject = stream;
+            var p = v.play(); if(p && p.catch) p.catch(function(){});
+          }).catch(function(){
+            closeIdCamera();
+            toast("ক্যামেরা খোলা যায়নি — গ্যালারি থেকে ছবি দিন");
+            $("idFile" + (camSide === "front" ? "Front" : "Back")).click();
+          });
+        }
+        function openIdCamera(which){
+          camSide = which;
+          if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+            $("idFile" + (which === "front" ? "Front" : "Back") + "Cam").click();
+            return;
+          }
+          $("camTitle").textContent = which === "front" ? "সামনের পাশের ছবি তুলুন" : "পেছনের পাশের ছবি তুলুন";
+          $("camOverlay").hidden = false;
+          startCam();
+        }
+        (function(){
+          var camBtns = document.querySelectorAll("[data-id-cam]");
+          for(var i=0;i<camBtns.length;i++){
+            camBtns[i].addEventListener("click", function(){ openIdCamera(this.getAttribute("data-id-cam")); });
+          }
+          $("camClose").addEventListener("click", closeIdCamera);
+          $("camFlip").addEventListener("click", function(){
+            camFacing = camFacing === "environment" ? "user" : "environment";
+            startCam();
+          });
+          document.addEventListener("keydown", function(e){
+            if(e.key === "Escape" && !$("camOverlay").hidden) closeIdCamera();
+          });
+          $("camShot").addEventListener("click", function(){
+            var v = $("camVideo");
+            if(!v.videoWidth) return;
+            var vw = v.videoWidth, vh = v.videoHeight;
+            var ov = $("camOverlay").getBoundingClientRect();
+            var scale = Math.max(ov.width / vw, ov.height / vh);
+            var offX = (ov.width - vw * scale) / 2, offY = (ov.height - vh * scale) / 2;
+            var g = $("camGuide").getBoundingClientRect();
+            var mx = g.width * 0.06, my = g.height * 0.10;
+            var sx = (g.left - ov.left - mx - offX) / scale;
+            var sy = (g.top - ov.top - my - offY) / scale;
+            var sw = (g.width + mx * 2) / scale;
+            var sh = (g.height + my * 2) / scale;
+            if(sx < 0){ sw += sx; sx = 0; }
+            if(sy < 0){ sh += sy; sy = 0; }
+            if(sx + sw > vw) sw = vw - sx;
+            if(sy + sh > vh) sh = vh - sy;
+            var cv = document.createElement("canvas");
+            cv.width = Math.round(sw); cv.height = Math.round(sh);
+            cv.getContext("2d").drawImage(v, sx, sy, sw, sh, 0, 0, cv.width, cv.height);
+            var side = camSide;
+            closeIdCamera();
+            cv.toBlob(function(blob){
+              if(!blob){ toast("ছবি তোলা যায়নি, আবার চেষ্টা করুন"); return; }
+              loadImageFile(blob, function(img){
+                setIdImage(side, img, true);
+                toast("ছবি এসেছে — দরকার হলে ক্রপ করে নিন");
+              });
+            }, "image/jpeg", 0.92);
+          });
         })();
         $("scanRotL").addEventListener("click", function(){ rotateCurrent(-1); });
         $("scanRotR").addEventListener("click", function(){ rotateCurrent(1); });
