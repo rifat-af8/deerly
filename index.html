@@ -834,8 +834,6 @@
                 <span class="pager-label" id="pagerLabel">পাতা ১ / ১</span>
                 <button type="button" class="pager-btn" id="pagerNext" aria-label="পরের পাতা"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9.5 5.5 6.5 6.5-6.5 6.5"/></svg></button>
                 <span class="pager-spacer"></span>
-                <button type="button" class="pager-btn ghost" id="pagerMoveL" aria-label="পাতাটা আগে সরান"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m11 6-6 6 6 6M18 6l-6 6 6 6"/></svg></button>
-                <button type="button" class="pager-btn ghost" id="pagerMoveR" aria-label="পাতাটা পরে সরান"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m13 6 6 6-6 6M6 6l6 6-6 6"/></svg></button>
                 <button type="button" class="pager-btn ghost danger" id="pagerDelete" aria-label="এই পাতা মুছুন"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2m3 0-1 13a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1L6 7"/><path d="M10 11v6M14 11v6"/></svg></button>
               </div>
 
@@ -1872,8 +1870,6 @@
             $("pagerLabel").textContent = "পাতা " + bn(scan.cur+1) + " / " + bn(scan.pages.length);
             $("pagerPrev").disabled = scan.cur === 0;
             $("pagerNext").disabled = scan.cur === scan.pages.length - 1;
-            $("pagerMoveL").disabled = scan.cur === 0;
-            $("pagerMoveR").disabled = scan.cur === scan.pages.length - 1;
             renderPreview();
             renderThumbs();
             renderPrintThumbs();
@@ -2278,8 +2274,6 @@
         }
         $("pagerPrev").addEventListener("click", function(){ goPage(scan.cur - 1); });
         $("pagerNext").addEventListener("click", function(){ goPage(scan.cur + 1); });
-        $("pagerMoveL").addEventListener("click", function(){ $("pagePrev").click(); });
-        $("pagerMoveR").addEventListener("click", function(){ $("pageNext").click(); });
         $("pagerDelete").addEventListener("click", function(){ $("pageDelete").click(); });
         var swipeX = null, swipeY = null;
         $("scanStage").addEventListener("touchstart", function(e){
