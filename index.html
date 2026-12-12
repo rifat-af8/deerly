@@ -415,6 +415,11 @@
         transition:background .15s ease;
       }
       .drop:hover, .drop.drag{ background:var(--teal-soft); }
+      .drop-btns{ display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-top:8px; }
+      .drop-btn{ min-height:46px; padding:10px 18px; font-size:.98rem; }
+      .drop-btn svg{ width:19px; height:19px; }
+      .drop-btn.cam{ background:#0a6b63; color:#fff; border-color:#0a6b63; }
+      @media (min-width:641px){ .drop-btn.cam{ display:none; } }
       .drop svg{ width:46px; height:46px; color:var(--teal-bright); }
       .drop b{ font-size:1.1rem; }
       .drop span{ color:var(--ink-soft); font-size:.93rem; }
@@ -1364,12 +1369,14 @@
               <div class="id-side id-side-front">
                 <b>সামনের পাশ</b>
                 <div class="id-frame">
-                  <label class="drop" id="idDropFront">
+                  <div class="drop" id="idDropFront">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="11" r="2"/><path d="M5.5 16c.7-1.8 1.7-2.6 3-2.6s2.3.8 3 2.6M14 9.5h5M14 13h5"/></svg>
                     <b>সামনের ছবি দিন</b>
-                    <span>ছবি তুলুন বা গ্যালারি থেকে নিন</span>
-                    <input class="visually-hidden" type="file" id="idFileFront" accept="image/*" />
-                  </label>
+                    <div class="drop-btns">
+                      <label class="btn-small drop-btn cam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="14" r="3.5"/></svg>ছবি তুলুন<input class="visually-hidden" type="file" id="idFileFrontCam" accept="image/*" capture="environment" /></label>
+                      <label class="btn-small drop-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m4 17 5-4 4 3 3-2 4 3"/></svg>গ্যালারি থেকে নিন<input class="visually-hidden" type="file" id="idFileFront" accept="image/*" /></label>
+                    </div>
+                  </div>
                   <canvas id="idCanvasFront" width="700" height="441" hidden></canvas>
                 </div>
                 <div class="slider-row" style="margin-top:10px">
@@ -1410,18 +1417,21 @@
                   <label class="change-photo" id="idChangeFrontWrap" hidden>↺ অন্য ছবি নিন
                     <input class="visually-hidden" type="file" id="idFileFront2" accept="image/*" />
                   </label>
+                  <input class="visually-hidden" type="file" id="idFileFront2Cam" accept="image/*" capture="environment" />
                 </div>
               </div>
 
               <div class="id-side id-side-back">
                 <b>পেছনের পাশ</b>
                 <div class="id-frame">
-                  <label class="drop" id="idDropBack">
+                  <div class="drop" id="idDropBack">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="11" r="2"/><path d="M5.5 16c.7-1.8 1.7-2.6 3-2.6s2.3.8 3 2.6M14 9.5h5M14 13h5"/></svg>
                     <b>পেছনের ছবি দিন</b>
-                    <span>ছবি তুলুন বা গ্যালারি থেকে নিন</span>
-                    <input class="visually-hidden" type="file" id="idFileBack" accept="image/*" />
-                  </label>
+                    <div class="drop-btns">
+                      <label class="btn-small drop-btn cam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="14" r="3.5"/></svg>ছবি তুলুন<input class="visually-hidden" type="file" id="idFileBackCam" accept="image/*" capture="environment" /></label>
+                      <label class="btn-small drop-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m4 17 5-4 4 3 3-2 4 3"/></svg>গ্যালারি থেকে নিন<input class="visually-hidden" type="file" id="idFileBack" accept="image/*" /></label>
+                    </div>
+                  </div>
                   <canvas id="idCanvasBack" width="700" height="441" hidden></canvas>
                 </div>
                 <div class="slider-row" style="margin-top:10px">
@@ -1462,6 +1472,7 @@
                   <label class="change-photo" id="idChangeBackWrap" hidden>↺ অন্য ছবি নিন
                     <input class="visually-hidden" type="file" id="idFileBack2" accept="image/*" />
                   </label>
+                  <input class="visually-hidden" type="file" id="idFileBack2Cam" accept="image/*" capture="environment" />
                 </div>
               </div>
               <div class="id-topicons">
@@ -1566,6 +1577,10 @@
               <button type="button" id="idAppSaveJpg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m4 17 5-4 4 3 3-2 4 3"/></svg>আউটপুট JPG সেভ</button>
               <button type="button" id="idAppSavePdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v14H7zM14 3v4h4"/></svg>PDF সেভ</button>
               <button type="button" id="idAppPrint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8V4h10v4M7 16H4V8h16v8h-3M7 13h10v7H7z"/></svg>প্রিন্ট</button>
+            </div>
+            <div class="app-sheet" id="idAppChangeSheet">
+              <button type="button" id="idAppChangeCam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="14" r="3.5"/></svg>ছবি তুলুন</button>
+              <button type="button" id="idAppChangeGal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m4 17 5-4 4 3 3-2 4 3"/></svg>গ্যালারি থেকে নিন</button>
             </div>
             <div class="app-menu" id="idAppMenu">
               <button type="button" data-id-nav="home">হোম</button>
@@ -2883,6 +2898,7 @@
             document.body.classList.remove("id-output-open");
             $("idColorOverlay").classList.remove("open");
             $("idAppSheet").classList.remove("open");
+            $("idAppChangeSheet").classList.remove("open");
             $("idAppMenu").classList.remove("open");
             return;
           }
@@ -2954,12 +2970,19 @@
           sliderProxy("idAppZoom","idAppZoomOut","idZoom");
           $("idAppDownload").addEventListener("click", function(){
             $("idAppMenu").classList.remove("open");
+            $("idAppChangeSheet").classList.remove("open");
             $("idAppSheet").classList.toggle("open");
           });
           $("idAppSaveJpg").addEventListener("click", function(){ $("idAppSheet").classList.remove("open"); $("idDownloadJpg").click(); });
           $("idAppSavePdf").addEventListener("click", function(){ $("idAppSheet").classList.remove("open"); $("idDownloadPdf").click(); });
           $("idAppPrint").addEventListener("click", function(){ $("idAppSheet").classList.remove("open"); $("idPrint").click(); });
-          $("idAppChange").addEventListener("click", function(){ $("idFile" + idPre() + "2").click(); });
+          $("idAppChange").addEventListener("click", function(){
+            $("idAppSheet").classList.remove("open");
+            $("idAppMenu").classList.remove("open");
+            $("idAppChangeSheet").classList.toggle("open");
+          });
+          $("idAppChangeCam").addEventListener("click", function(){ $("idAppChangeSheet").classList.remove("open"); $("idFile" + idPre() + "2Cam").click(); });
+          $("idAppChangeGal").addEventListener("click", function(){ $("idAppChangeSheet").classList.remove("open"); $("idFile" + idPre() + "2").click(); });
           $("idAppOutput").addEventListener("click", function(){ document.body.classList.add("id-output-open"); });
           $("idOutputClose").addEventListener("click", function(){ document.body.classList.remove("id-output-open"); });
           $("idAppBack").addEventListener("click", function(){ showHome(); });
@@ -3789,10 +3812,17 @@
         }
         function wireIdSide(which){
           var pre = which === "front" ? "Front" : "Back";
-          wireDrop($("idDrop" + pre), $("idFile" + pre), function(f){ loadImageFile(f, function(img){ setIdImage(which, img, true); }); });
-          $("idFile" + pre + "2").addEventListener("change", function(){
-            if(this.files && this.files[0]) loadImageFile(this.files[0], function(img){ setIdImage(which, img, true); });
+          var idLoad = function(f){ loadImageFile(f, function(img){ setIdImage(which, img, true); }); };
+          wireDrop($("idDrop" + pre), $("idFile" + pre), idLoad);
+          $("idFile" + pre + "Cam").addEventListener("change", function(){
+            if(this.files && this.files[0]) idLoad(this.files[0]);
             this.value = "";
+          });
+          ["idFile" + pre + "2", "idFile" + pre + "2Cam"].forEach(function(fid){
+            $(fid).addEventListener("change", function(){
+              if(this.files && this.files[0]) loadImageFile(this.files[0], function(img){ setIdImage(which, img, true); });
+              this.value = "";
+            });
           });
           $("idZoom" + pre).addEventListener("input", function(){
             idc[which].zoom = this.value / 100;
