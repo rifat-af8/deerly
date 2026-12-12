@@ -160,7 +160,7 @@
       .rings::before{ content:""; position:absolute; inset:9%; border:1.5px solid rgba(14,125,140,.12); border-radius:50%; }
       .rings::after{ content:""; position:absolute; inset:19%; border:1.5px dashed rgba(14,125,140,.15); border-radius:50%; }
       .phone{
-        position:relative; z-index:2; width:min(324px, 76vw); aspect-ratio:9/17.9;
+        position:relative; z-index:2; width:min(324px, 76vw); aspect-ratio:9/17.4;
         background:linear-gradient(165deg, #0d5566, #08333d 72%);
         border-radius:44px; border:3px solid #06262e;
         box-shadow:0 42px 72px -28px rgba(6,38,44,.65), inset 0 1px 0 rgba(255,255,255,.25);
@@ -170,15 +170,16 @@
       .phone-status{ display:flex; justify-content:space-between; align-items:center; font-size:.78rem; font-weight:600; opacity:.92; }
       .phone h4{ margin:15px 0 2px; font-size:1.36rem; }
       .phone .ph-sub{ font-size:.83rem; opacity:.75; margin:0 0 15px; }
-      .scan-doc{ position:relative; background:#fffdf6; border-radius:10px; padding:26px 20px 38px; box-shadow:0 16px 30px -14px rgba(0,0,0,.5); }
-      .scan-doc i{ display:block; height:7px; border-radius:4px; background:#d9e4e1; margin-bottom:11px; }
+      .scan-doc{ position:relative; background:#fffdf6; border-radius:10px; padding:30px 20px 44px; box-shadow:0 16px 30px -14px rgba(0,0,0,.5); }
+      .scan-doc i{ display:block; height:8px; border-radius:4px; background:#d9e4e1; margin-bottom:15px; }
       .scan-doc i:nth-of-type(1){ width:56%; background:#9fb8b2; }
       .scan-doc i:nth-of-type(3){ width:88%; }
       .scan-doc i:nth-of-type(4){ width:94%; }
       .scan-doc i:nth-of-type(5){ width:70%; }
       .scan-doc i:nth-of-type(6){ width:82%; }
       .scan-doc i:nth-of-type(7){ width:90%; }
-      .scan-doc i:nth-of-type(8){ width:64%; margin-bottom:0; }
+      .scan-doc i:nth-of-type(8){ width:64%; }
+      .scan-doc i:nth-of-type(9){ width:78%; margin-bottom:0; }
       .scan-corner{ position:absolute; width:32px; height:32px; border:4px solid var(--amber); }
       .scan-corner.tl{ top:-12px; left:-12px; border-right:0; border-bottom:0; border-top-left-radius:10px; }
       .scan-corner.tr{ top:-12px; right:-12px; border-left:0; border-bottom:0; border-top-right-radius:10px; }
@@ -222,7 +223,7 @@
       .float-card b{ display:block; font-size:.98rem; line-height:1.3; white-space:nowrap; }
       .float-card small{ display:block; color:var(--ink-soft); font-size:.82rem; white-space:nowrap; }
       .float-card .ok{ width:22px; height:22px; color:#1d9d6c; flex:none; }
-      .fc-pdf{ top:22.5%; left:-10%; }
+      .fc-pdf{ top:26%; left:-10%; }
       .fc-pdf .fc-ic{ background:#fdeceb; color:#d64541; }
       .fc-bg{ bottom:11%; right:-12%; }
       .fc-bg .fc-ic{ background:#0a4f5c; color:#fff; }
@@ -635,7 +636,7 @@
               <div class="scan-doc">
                 <span class="scan-corner tl"></span><span class="scan-corner tr"></span>
                 <span class="scan-corner bl"></span><span class="scan-corner br"></span>
-                <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
                 <span class="scan-stamp en">Deerly</span>
               </div>
               <div class="phone-pages">
