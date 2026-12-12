@@ -637,6 +637,64 @@
       .topnav a{padding:12px 16px;font-size:1rem;border-radius:10px}
     }
     section#tools{margin-top:28px}
+
+    /* ===== Scan mobile app editor (approved wireframe design) ===== */
+    .app-back,.app-burger,.app-topicons,.app-add,.app-bar,.app-sheet,.app-menu,.app-check{display:none}
+    @media (max-width:640px){
+      body.scan-app{overflow:hidden}
+      body.scan-app #panel-scan{position:fixed;inset:0;z-index:40;border:0;border-radius:0;padding:0;display:flex;flex-direction:column;background:#eef3f1;box-shadow:none}
+      body.scan-app #panel-scan .panel-head{background:var(--surface);margin:0;padding:calc(env(safe-area-inset-top,0px) + 8px) 10px 8px;align-items:center;flex-wrap:nowrap;border-bottom:1px solid var(--line);z-index:8}
+      body.scan-app #panel-scan .panel-head h3{flex:1;text-align:center;font-size:1.06rem}
+      body.scan-app #panel-scan .panel-head .free{display:none}
+      body.scan-app .app-back,body.scan-app .app-burger{display:grid;place-items:center;width:40px;height:40px;flex:none;border:0;background:transparent;border-radius:50%;color:var(--ink);cursor:pointer;padding:0}
+      .app-back svg,.app-burger svg{width:23px;height:23px}
+      body.scan-app #panel-scan .steps{display:none}
+      body.scan-app .scan-work{flex:1;min-height:0;display:block;position:relative}
+      body.scan-app .scan-side,body.scan-app .rotate-group,body.scan-app .acc-bar,body.scan-app .scan-bottom .actions{display:none}
+      body.scan-app .scan-controls-right .ctl-group{display:none}
+      body.scan-app .stage{position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 0%,#f4f8f6 0%,#e6eeeb 55%,#dbe7e2 100%);border:0;border-radius:0;padding:20px 16px 78px;display:grid;place-items:center;min-height:0}
+      body.scan-app #scanCanvas{max-width:100%;max-height:100%;width:auto;height:auto}
+      body.scan-app .crop-box .hint,body.scan-app .crop-box .row-btns{display:none}
+      body.scan-app .crop-wrap img{max-height:calc(100vh - 290px);max-height:calc(100dvh - 290px)}
+      body.scan-app .app-topicons{display:flex;gap:8px;position:absolute;top:14px;right:12px;z-index:6}
+      .app-glass{width:42px;height:42px;border:0;border-radius:50%;background:rgba(255,255,255,.9);box-shadow:0 6px 16px -6px rgba(10,50,52,.4);display:grid;place-items:center;color:#0b4f4a;cursor:pointer;padding:0}
+      .app-glass svg{width:20px;height:20px}
+      .app-glass:active{transform:scale(.93)}
+      body.scan-app .app-add{display:grid;place-items:center;position:absolute;right:14px;bottom:80px;width:54px;height:54px;border:0;border-radius:50%;background:linear-gradient(145deg,#0e8a80,#0a5f58);color:#fff;box-shadow:0 14px 26px -8px rgba(10,95,88,.65);cursor:pointer;z-index:6;padding:0}
+      .app-add svg{width:27px;height:27px}
+      .app-add:active{transform:scale(.94)}
+      body.scan-app .pager:not([hidden]){position:absolute;left:0;right:0;bottom:16px;display:flex;justify-content:center;align-items:center;gap:10px;z-index:6}
+      .pager-pill{display:flex;align-items:center;gap:2px;background:rgba(9,38,40,.85);color:#fff;border-radius:999px;padding:4px 6px;box-shadow:0 10px 22px -8px rgba(9,38,40,.55)}
+      body.scan-app .pager-pill .pager-btn{width:34px;height:34px;background:transparent;border:0;color:#fff}
+      body.scan-app .pager-label{min-width:78px;text-align:center;font-weight:600;font-size:.98rem;color:#fff}
+      body.scan-app #pagerDelete{width:42px;height:42px;background:rgba(255,255,255,.9);border:0;color:#c0392b;box-shadow:0 6px 16px -6px rgba(10,50,52,.4)}
+      body.scan-editing .app-topicons,body.scan-editing .app-add,body.scan-editing .pager{display:none!important}
+      body.scan-app #scanSlidersGroup{display:block;position:absolute;left:0;right:0;bottom:0;z-index:7;padding:56px 22px 20px;color:#fff;background:linear-gradient(180deg,rgba(5,22,24,0) 0%,rgba(5,22,24,.74) 28%,rgba(5,22,24,.97) 58%);transform:translateY(106%);transition:transform .4s cubic-bezier(.3,.8,.3,1)}
+      body.scan-app.settings-open #scanSlidersGroup{transform:translateY(0)}
+      body.scan-app #scanSlidersGroup .hint,body.scan-app #scanSlidersGroup .row-btns{display:none}
+      body.scan-app #scanSlidersGroup .slider-row label{color:#fff;font-weight:500}
+      body.scan-app #scanSlidersGroup .slider-row output{color:#fff;font-weight:700}
+      body.scan-app #scanSlidersGroup input[type="range"]{accent-color:#14b8a6}
+      body.scan-app .app-check{display:flex;align-items:center;gap:10px;font-size:.98rem;font-weight:500;margin-bottom:16px;cursor:pointer}
+      .app-check input{width:21px;height:21px;accent-color:#14b8a6;flex:none}
+      body.scan-app .app-bar{display:flex;flex-direction:column;justify-content:center;min-height:calc(78px + env(safe-area-inset-bottom,0px));background:var(--surface);border-top:1px solid var(--line);padding:8px 12px calc(env(safe-area-inset-bottom,0px) + 14px);z-index:8}
+      .app-mainbar{display:flex}
+      .app-tool{flex:1;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px 2px;color:var(--ink-soft);font:inherit;font-size:.8rem;font-weight:600;cursor:pointer;border-radius:14px}
+      .app-tool svg{width:26px;height:26px}
+      .app-tool.on{color:#0a6b63}
+      .app-subbar{display:none;align-items:center;gap:9px}
+      .app-close{width:42px;height:42px;flex:none;border:0;border-radius:50%;background:var(--surface-2);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}
+      .app-close svg{width:18px;height:18px}
+      .app-pill{flex:1;border:1.5px solid var(--line);background:var(--surface-2);color:var(--ink);font:inherit;font-weight:600;font-size:.95rem;border-radius:999px;padding:12px 6px;cursor:pointer;white-space:nowrap}
+      .app-pill:active{transform:scale(.97)}
+      .app-pill.sel{background:#0a6b63;border-color:#0a6b63;color:#fff}
+      .app-pill.amber{background:var(--amber,#e8a33d);border-color:var(--amber,#e8a33d);color:#fff}
+      body.scan-app .app-sheet.open{display:block;position:absolute;left:12px;right:12px;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:9;background:var(--surface);border-radius:18px;box-shadow:0 22px 44px -12px rgba(9,38,40,.45);padding:8px}
+      body.scan-app .app-menu.open{display:block;position:absolute;top:calc(env(safe-area-inset-top,0px) + 62px);right:12px;z-index:9;background:var(--surface);border-radius:18px;box-shadow:0 22px 44px -12px rgba(9,38,40,.45);padding:8px;min-width:224px}
+      .app-sheet button,.app-menu button{width:100%;border:0;background:transparent;font:inherit;font-weight:600;font-size:1rem;color:var(--ink);padding:13px 12px;border-radius:12px;display:flex;align-items:center;gap:12px;cursor:pointer;text-align:left}
+      .app-sheet button:active,.app-menu button:active{background:var(--surface-2)}
+      .app-sheet svg{width:21px;height:21px;color:#0a6b63;flex:none}
+    }
 </style>
   </head>
   <body>
@@ -776,7 +834,11 @@
 
           <!-- ============ SCAN PANEL ============ -->
           <div class="panel" id="panel-scan" role="tabpanel" aria-labelledby="tab-scan">
-            <div class="panel-head"><h3>ডকুমেন্ট স্ক্যান</h3><span class="free">ফ্রি</span></div>
+            <div class="panel-head">
+              <button type="button" class="app-back" id="appBack" aria-label="পেছনে"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m6-7-7 7 7 7"/></svg></button>
+              <h3>ডকুমেন্ট স্ক্যান</h3><span class="free">ফ্রি</span>
+              <button type="button" class="app-burger" id="appBurger" aria-label="মেনু"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+            </div>
             <ol class="steps">
               <li><i>১</i>ছবি বা PDF দিন — একসাথে অনেকগুলো</li>
               <li><i>২</i>অটো ক্রপ ও পরিষ্কার করুন</li>
@@ -829,11 +891,19 @@
                 </div>
               </div>
 
+              <div class="app-topicons">
+                <button type="button" class="app-glass" id="appDownload" aria-label="সেভ করুন"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0 4.5-4.5M12 15 7.5 10.5M4 19h16"/></svg></button>
+                <button type="button" class="app-glass" id="appShare" aria-label="শেয়ার"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="2.6"/><circle cx="17.5" cy="5.5" r="2.6"/><circle cx="17.5" cy="18.5" r="2.6"/><path d="m8.3 10.8 6.9-4M8.3 13.2l6.9 4"/></svg></button>
+                <button type="button" class="app-glass" id="appPrint" aria-label="প্রিন্ট"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8V4h10v4M7 16H4V8h16v8h-3M7 13h10v7H7z"/></svg></button>
+              </div>
+              <button type="button" class="app-add" id="appAdd" aria-label="আরও পাতা যোগ করুন"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+
               <div class="pager" id="scanPager" hidden>
-                <button type="button" class="pager-btn" id="pagerPrev" aria-label="আগের পাতা"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 5.5-6.5 6.5 6.5 6.5"/></svg></button>
-                <span class="pager-label" id="pagerLabel">পাতা ১ / ১</span>
-                <button type="button" class="pager-btn" id="pagerNext" aria-label="পরের পাতা"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9.5 5.5 6.5 6.5-6.5 6.5"/></svg></button>
-                <span class="pager-spacer"></span>
+                <span class="pager-pill">
+                  <button type="button" class="pager-btn" id="pagerPrev" aria-label="আগের পাতা"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 5.5-6.5 6.5 6.5 6.5"/></svg></button>
+                  <span class="pager-label" id="pagerLabel">পাতা ১ / ১</span>
+                  <button type="button" class="pager-btn" id="pagerNext" aria-label="পরের পাতা"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9.5 5.5 6.5 6.5-6.5 6.5"/></svg></button>
+                </span>
                 <button type="button" class="pager-btn ghost danger" id="pagerDelete" aria-label="এই পাতা মুছুন"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2m3 0-1 13a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1L6 7"/><path d="M10 11v6M14 11v6"/></svg></button>
               </div>
 
@@ -867,7 +937,8 @@
                   </div>
                   <p class="hint" style="margin-top:8px"><b>শুধু এই পাতায়</b> বেছে নিলে নিচের স্লাইডার শুধু এখনকার পাতাটা বদলাবে। <b>সব পাতায়</b> বেছে নিলে একই সেটিং সব পাতায় একসাথে বসবে।</p>
                 </div>
-                <div class="ctl-group" data-acc="scope">
+                <div class="ctl-group" data-acc="scope" id="scanSlidersGroup">
+                  <label class="app-check"><input type="checkbox" id="appCopyAll" /> এই পাতার সেটিংস সব পাতায় কপি করুন</label>
                   <div class="slider-row">
                     <label for="scanBright">উজ্জ্বলতা</label><output id="scanBrightOut">০</output>
                     <input type="range" id="scanBright" min="-40" max="40" step="1" value="0" />
@@ -925,6 +996,45 @@
                   <p class="hint"><b>JPG সেভ</b> = শুধু এই পাতাটা। <b>শেয়ার</b> = পুরো PDF হোয়াটসঅ্যাপ / মেসেঞ্জারে পাঠানো যাবে। <b>প্রিন্ট</b> = প্রিন্ট প্রিভিউ পেজ খুলবে — সেখানে প্রতিটা পাতা আলাদা করে বেছে সাইজ ছোট-বড় করে, টেনে পাতার যেকোনো জায়গায় বসিয়ে তারপর প্রিন্ট করা যাবে।</p>
                 </div>
               </div>
+            </div>
+            <div class="app-bar" id="appBar">
+              <div class="app-mainbar" id="appMainBar">
+                <button type="button" class="app-tool" data-app-tool="rotate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1M20.8 3.8v4.4h-4.4"/></svg>রোটেট</button>
+                <button type="button" class="app-tool" data-app-tool="crop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2.5v15h15M2.5 6h15v15"/></svg>ক্রপ</button>
+                <button type="button" class="app-tool" data-app-tool="mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v18a9 9 0 0 1 0-18z" fill="currentColor" stroke="none"/></svg>স্ক্যান মোড</button>
+                <button type="button" class="app-tool" data-app-tool="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2.2"/><circle cx="9" cy="16" r="2.2"/></svg>সেটিং</button>
+              </div>
+              <div class="app-subbar" id="appSubRotate">
+                <button type="button" class="app-close" data-app-close aria-label="বন্ধ করুন"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+                <button type="button" class="app-pill" id="appRotL">বামে ৯০°</button>
+                <button type="button" class="app-pill" id="appRotR">ডানে ৯০°</button>
+                <button type="button" class="app-pill" id="appRotReset">রিসেট</button>
+              </div>
+              <div class="app-subbar" id="appSubCrop">
+                <button type="button" class="app-close" data-app-close aria-label="বন্ধ করুন"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+                <button type="button" class="app-pill" id="appAutoCrop">অটো ক্রপ</button>
+                <button type="button" class="app-pill" id="appManualCrop">ম্যানুয়াল ক্রপ</button>
+              </div>
+              <div class="app-subbar" id="appSubCropApply">
+                <button type="button" class="app-pill" id="appCropCancel">বাতিল</button>
+                <button type="button" class="app-pill amber" id="appCropApply">ক্রপ প্রয়োগ করুন</button>
+              </div>
+              <div class="app-subbar" id="appSubMode">
+                <button type="button" class="app-close" data-app-close aria-label="বন্ধ করুন"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+                <button type="button" class="app-pill app-mode-pill" data-app-mode="bw">সাদা-কালো</button>
+                <button type="button" class="app-pill app-mode-pill" data-app-mode="color">রঙিন পরিষ্কার</button>
+                <button type="button" class="app-pill app-mode-pill" data-app-mode="orig">আসল ছবি</button>
+              </div>
+            </div>
+            <div class="app-sheet" id="appSheet">
+              <button type="button" id="appSavePdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v14H7zM14 3v4h4"/></svg>সব পাতা এক PDF-এ সেভ</button>
+              <button type="button" id="appSaveJpg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m4 17 5-4 4 3 3-2 4 3"/></svg>এই পাতা JPG সেভ</button>
+            </div>
+            <div class="app-menu" id="appMenu">
+              <button type="button" data-app-nav="home">হোম</button>
+              <button type="button" data-app-nav="scan">ডকুমেন্ট স্ক্যান</button>
+              <button type="button" data-app-nav="idcard">আইডি কার্ড</button>
+              <button type="button" data-app-nav="passport">পাসপোর্ট সাইজ ছবি</button>
             </div>
           </div>
 
@@ -1327,6 +1437,7 @@
             var path = name === "scan" ? "/document-scan" : name === "idcard" ? "/id-card" : "/passport-photo";
             try{ history.pushState(null, "", path); }catch(err){}
           }
+          updateScanApp();
         }
         function showHome(push){
           document.body.classList.remove("tool-page");
@@ -1342,6 +1453,7 @@
           if(push !== false){
             try{ history.pushState(null, "", "/"); }catch(err){}
           }
+          updateScanApp();
         }
         function tabFromPath(){
           var path = (location.pathname || "/").replace(/\/$/, "");
@@ -1875,6 +1987,7 @@
             renderPrintThumbs();
             renderPrintPreview();
           }
+          updateScanApp();
         }
 
         /* ---- adding pages: images (bulk) + PDF ---- */
@@ -2288,6 +2401,104 @@
           if(Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4)
             goPage(scan.cur + (dx < 0 ? 1 : -1));
         }, {passive:true});
+        /* ---- mobile app editor (wireframe design): full-screen scan UI ---- */
+        var appBarState = "main";
+        function showAppBar(name){
+          appBarState = name;
+          var bars = { main:"appMainBar", rotate:"appSubRotate", crop:"appSubCrop", cropApply:"appSubCropApply", mode:"appSubMode" };
+          for(var k in bars){ var el = $(bars[k]); if(el) el.style.display = (k === name) ? "flex" : "none"; }
+          var tools = document.querySelectorAll(".app-tool");
+          for(var i=0;i<tools.length;i++){
+            var t = tools[i].getAttribute("data-app-tool");
+            tools[i].classList.toggle("on", t === name || (t === "settings" && document.body.classList.contains("settings-open")));
+          }
+        }
+        function updateScanApp(){
+          var on = false;
+          try{
+            on = window.matchMedia("(max-width: 640px)").matches
+              && typeof scan !== "undefined" && scan.pages.length > 0
+              && !$("panel-scan").hidden && $("printView").hidden;
+          }catch(err){ on = false; }
+          document.body.classList.toggle("scan-app", on);
+          document.body.classList.toggle("scan-editing", on && typeof scan !== "undefined" && !!scan.editing);
+          if(!on){
+            document.body.classList.remove("settings-open");
+            var sh = $("appSheet"), mn = $("appMenu");
+            if(sh) sh.classList.remove("open");
+            if(mn) mn.classList.remove("open");
+            return;
+          }
+          if(scan.editing){ if(appBarState !== "cropApply") showAppBar("cropApply"); }
+          else if(appBarState === "cropApply"){ showAppBar("main"); }
+          var onMode = document.querySelector("#scanModes button.on");
+          var curMode = onMode ? onMode.getAttribute("data-mode") : "";
+          var pills = document.querySelectorAll(".app-mode-pill");
+          for(var i=0;i<pills.length;i++) pills[i].classList.toggle("sel", pills[i].getAttribute("data-app-mode") === curMode);
+          var chk = $("appCopyAll");
+          if(chk) chk.checked = scan.scope === "all";
+          showAppBar(appBarState);
+        }
+        (function(){
+          var tools = document.querySelectorAll(".app-tool");
+          for(var i=0;i<tools.length;i++){
+            tools[i].addEventListener("click", function(){
+              var tool = this.getAttribute("data-app-tool");
+              $("appSheet").classList.remove("open");
+              $("appMenu").classList.remove("open");
+              if(tool === "settings"){
+                document.body.classList.toggle("settings-open");
+                showAppBar("main");
+              } else {
+                document.body.classList.remove("settings-open");
+                showAppBar(tool);
+              }
+            });
+          }
+          var closes = document.querySelectorAll("[data-app-close]");
+          for(var c=0;c<closes.length;c++) closes[c].addEventListener("click", function(){ showAppBar("main"); });
+          function proxy(id, target){ $(id).addEventListener("click", function(){ $(target).click(); }); }
+          proxy("appRotL","scanRotL"); proxy("appRotR","scanRotR"); proxy("appRotReset","scanReset");
+          proxy("appAutoCrop","scanAutoCrop"); proxy("appManualCrop","scanManualCrop");
+          proxy("appCropCancel","cropCancel"); proxy("appCropApply","cropApply");
+          proxy("appShare","scanShare"); proxy("appPrint","scanPrint");
+          var modePills = document.querySelectorAll(".app-mode-pill");
+          for(var m=0;m<modePills.length;m++){
+            modePills[m].addEventListener("click", function(){
+              var btn = document.querySelector('#scanModes button[data-mode="' + this.getAttribute("data-app-mode") + '"]');
+              if(btn) btn.click();
+            });
+          }
+          $("appDownload").addEventListener("click", function(){
+            $("appMenu").classList.remove("open");
+            $("appSheet").classList.toggle("open");
+          });
+          $("appSavePdf").addEventListener("click", function(){ $("appSheet").classList.remove("open"); $("scanPdf").click(); });
+          $("appSaveJpg").addEventListener("click", function(){ $("appSheet").classList.remove("open"); $("scanJpg").click(); });
+          $("appAdd").addEventListener("click", function(){ $("scanFile2").click(); });
+          $("appBack").addEventListener("click", function(){ showHome(); });
+          $("appBurger").addEventListener("click", function(){
+            $("appSheet").classList.remove("open");
+            $("appMenu").classList.toggle("open");
+          });
+          var navs = document.querySelectorAll("[data-app-nav]");
+          for(var n=0;n<navs.length;n++){
+            navs[n].addEventListener("click", function(){
+              $("appMenu").classList.remove("open");
+              var dest = this.getAttribute("data-app-nav");
+              if(dest === "home") showHome(); else selectTab(dest);
+            });
+          }
+          $("appCopyAll").addEventListener("change", function(){
+            var btn = document.querySelector('#scanScopeSeg button[data-scope="' + (this.checked ? "all" : "single") + '"]');
+            if(btn) btn.click();
+          });
+          $("scanStage").addEventListener("click", function(){
+            $("appSheet").classList.remove("open");
+            $("appMenu").classList.remove("open");
+          });
+          window.addEventListener("resize", updateScanApp);
+        })();
         $("scanRotL").addEventListener("click", function(){ rotateCurrent(-1); });
         $("scanRotR").addEventListener("click", function(){ rotateCurrent(1); });
         $("scanReset").addEventListener("click", function(){
