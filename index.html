@@ -90,8 +90,10 @@
       .hero::before{
         content:""; position:absolute; inset:-40px -70px; z-index:-1; pointer-events:none;
         background:
-          radial-gradient(560px 380px at 88% 6%, rgba(14,125,140,.20), transparent 65%),
-          radial-gradient(480px 340px at 0% 32%, rgba(240,168,50,.16), transparent 65%);
+          radial-gradient(560px 380px at 88% 6%, rgba(14,125,140,.17), transparent 65%),
+          radial-gradient(480px 340px at 0% 32%, rgba(240,168,50,.13), transparent 65%);
+        -webkit-mask-image:radial-gradient(115% 115% at 50% 42%, #000 52%, transparent 76%);
+                mask-image:radial-gradient(115% 115% at 50% 42%, #000 52%, transparent 76%);
       }
       .hero-badge{
         display:inline-flex; align-items:center; gap:9px;
@@ -214,7 +216,7 @@
       .float-card b{ display:block; font-size:.98rem; line-height:1.3; white-space:nowrap; }
       .float-card small{ display:block; color:var(--ink-soft); font-size:.82rem; white-space:nowrap; }
       .float-card .ok{ width:22px; height:22px; color:#1d9d6c; flex:none; }
-      .fc-pdf{ top:17%; left:-3%; }
+      .fc-pdf{ top:4%; left:-6%; }
       .fc-pdf .fc-ic{ background:#fdeceb; color:#d64541; }
       .fc-bg{ bottom:12%; right:-3%; }
       .fc-bg .fc-ic{ background:#0a4f5c; color:#fff; }
@@ -248,7 +250,7 @@
         .hero{ padding-bottom:40px; }
         .btn-start{ width:100%; justify-content:center; }
         .hero-visual{ padding:22px 2px; }
-        .fc-pdf{ left:0; top:11%; }
+        .fc-pdf{ left:0; top:2%; }
         .fc-bg{ right:0; bottom:7%; }
         .float-card{ padding:10px 13px 10px 10px; gap:9px; }
         .float-card .fc-ic{ width:38px; height:38px; }
