@@ -364,7 +364,7 @@
       }
       .acc-bar{ display:none; }
       @media (max-width: 640px){
-        .scan-work{ display:flex; flex-direction:column; gap:16px; }
+        .scan-work{ display:flex; flex-direction:column; gap:16px; align-items:stretch; }
         .scan-controls-right, .scan-bottom{ display:contents; }
         .scan-work .stage{ order:1; }
         .scan-work .rotate-group{ order:2; border-top:1px dashed var(--line); padding-top:14px; }
@@ -375,7 +375,7 @@
         .scan-bottom .actions{ order:6; border-top:1px dashed var(--line); padding-top:14px; }
         .actions .hint{ display:none; }
         .acc-btn{
-          flex:1; display:flex; flex-direction:column; align-items:center; gap:6px;
+          flex:1; display:flex; flex-direction:column; align-items:center; gap:6px; white-space:nowrap;
           font:inherit; font-weight:600; font-size:.92rem; cursor:pointer;
           background:var(--surface); color:var(--ink);
           border:1.5px solid var(--line); border-radius:14px; padding:12px 6px;
