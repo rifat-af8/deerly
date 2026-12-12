@@ -362,9 +362,27 @@
         .scan-work{ grid-template-columns:150px minmax(0,1fr); grid-template-areas:"side stage" "side bottom" "controls controls"; }
         .scan-controls-right{ display:grid; grid-template-columns:1fr 1fr; gap:18px; align-items:start; }
       }
+      .acc-bar{ display:none; }
       @media (max-width: 640px){
-        .scan-work{ grid-template-columns:minmax(0,1fr); grid-template-areas:"stage" "bottom" "side" "controls"; }
-        .scan-controls-right{ display:grid; grid-template-columns:1fr; }
+        .scan-work{ display:flex; flex-direction:column; gap:16px; }
+        .scan-controls-right, .scan-bottom{ display:contents; }
+        .scan-work .stage{ order:1; }
+        .scan-work .rotate-group{ order:2; border-top:1px dashed var(--line); padding-top:14px; }
+        .scan-work .acc-bar{ order:3; display:flex; gap:10px; }
+        .scan-controls-right .ctl-group{ order:4; display:none; }
+        .scan-controls-right .ctl-group.open{ display:block; }
+        .scan-work .scan-side{ order:5; }
+        .scan-bottom .actions{ order:6; border-top:1px dashed var(--line); padding-top:14px; }
+        .actions .hint{ display:none; }
+        .acc-btn{
+          flex:1; display:flex; flex-direction:column; align-items:center; gap:6px;
+          font:inherit; font-weight:600; font-size:.92rem; cursor:pointer;
+          background:var(--surface); color:var(--ink);
+          border:1.5px solid var(--line); border-radius:14px; padding:12px 6px;
+        }
+        .acc-btn svg{ width:24px; height:24px; color:var(--teal-bright); }
+        .acc-btn.on{ background:var(--teal); border-color:var(--teal); color:#fff; }
+        .acc-btn.on svg{ color:#fff; }
       }
       .stage{
         background:var(--surface-2); border:1px solid var(--line); border-radius:16px;
@@ -795,7 +813,7 @@
               </div>
 
               <div class="controls scan-controls-right">
-                <div class="ctl-group">
+                <div class="ctl-group" data-acc="crop">
                   <span class="ctl-label">ক্রপ — কিনারা কাটা</span>
                   <div class="row-btns">
                     <button type="button" class="btn-small" id="scanAutoCrop" disabled>
@@ -808,7 +826,7 @@
                     </button>
                   </div>
                 </div>
-                <div class="ctl-group">
+                <div class="ctl-group" data-acc="mode">
                   <span class="ctl-label">স্ক্যান মোড</span>
                   <div class="seg" id="scanModes">
                     <button type="button" data-mode="bw" class="on">সাদা-কালো স্ক্যান</button>
@@ -816,7 +834,7 @@
                     <button type="button" data-mode="orig">আসল ছবি</button>
                   </div>
                 </div>
-                <div class="ctl-group">
+                <div class="ctl-group" data-acc="scope">
                   <span class="ctl-label">সেটিং কোথায় প্রয়োগ হবে?</span>
                   <div class="seg" id="scanScopeSeg" role="group" aria-label="সেটিং প্রয়োগের ধরন">
                     <button type="button" data-scope="single" class="on">শুধু এই পাতায়</button>
@@ -824,7 +842,7 @@
                   </div>
                   <p class="hint" style="margin-top:8px"><b>শুধু এই পাতায়</b> বেছে নিলে নিচের স্লাইডার শুধু এখনকার পাতাটা বদলাবে। <b>সব পাতায়</b> বেছে নিলে একই সেটিং সব পাতায় একসাথে বসবে।</p>
                 </div>
-                <div class="ctl-group">
+                <div class="ctl-group" data-acc="scope">
                   <div class="slider-row">
                     <label for="scanBright">উজ্জ্বলতা</label><output id="scanBrightOut">০</output>
                     <input type="range" id="scanBright" min="-40" max="40" step="1" value="0" />
@@ -844,7 +862,7 @@
                 </div>
               </div>
               <div class="scan-bottom">
-                <div class="ctl-group">
+                <div class="ctl-group rotate-group">
                   <span class="ctl-label">রোটেট</span>
                   <div class="row-btns">
                     <button type="button" class="btn-small" id="scanRotL" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5"/></svg>বামে ৯০°</button>
@@ -854,6 +872,20 @@
                   <label class="change-photo" id="scanAddWrap" hidden>+ আরও পাতা যোগ করুন (ছবি / PDF)
                     <input class="visually-hidden" type="file" id="scanFile2" accept="image/*,.pdf,application/pdf" multiple />
                   </label>
+                </div>
+                <div class="acc-bar" role="group" aria-label="স্ক্যান অপশন">
+                  <button type="button" class="acc-btn" data-acc-btn="crop" aria-expanded="false">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M2 6h14a2 2 0 0 1 2 2v14"/></svg>
+                    <span>ক্রপ</span>
+                  </button>
+                  <button type="button" class="acc-btn" data-acc-btn="mode" aria-expanded="false">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/></svg>
+                    <span>স্ক্যান মোড</span>
+                  </button>
+                  <button type="button" class="acc-btn" data-acc-btn="scope" aria-expanded="false">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 13 9 5 9-5"/></svg>
+                    <span>সেটিং</span>
+                  </button>
                 </div>
                 <div class="actions">
                   <button type="button" class="btn btn-amber" id="scanPdf" disabled>
@@ -2188,6 +2220,23 @@
             refreshScanUI();
           };
           img.src = dataURL;
+        }
+        /* mobile: crop / mode / setting as icon buttons under Rotate;
+           tapping one expands that section (accordion) */
+        var accBtns = document.querySelectorAll("[data-acc-btn]");
+        for(var ab=0; ab<accBtns.length; ab++){
+          accBtns[ab].addEventListener("click", function(){
+            var key = this.getAttribute("data-acc-btn");
+            var wasOn = this.classList.contains("on");
+            var groups = document.querySelectorAll(".scan-controls-right .ctl-group[data-acc]");
+            for(var i=0;i<accBtns.length;i++){ accBtns[i].classList.remove("on"); accBtns[i].setAttribute("aria-expanded","false"); }
+            for(var j=0;j<groups.length;j++) groups[j].classList.remove("open");
+            if(!wasOn){
+              this.classList.add("on"); this.setAttribute("aria-expanded","true");
+              for(var k=0;k<groups.length;k++)
+                if(groups[k].getAttribute("data-acc") === key) groups[k].classList.add("open");
+            }
+          });
         }
         $("scanRotL").addEventListener("click", function(){ rotateCurrent(-1); });
         $("scanRotR").addEventListener("click", function(){ rotateCurrent(1); });
