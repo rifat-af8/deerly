@@ -646,7 +646,7 @@
       body.scan-app #panel-scan .panel-head{background:var(--surface);margin:0;padding:calc(env(safe-area-inset-top,0px) + 8px) 10px 8px;align-items:center;flex-wrap:nowrap;border-bottom:1px solid var(--line);z-index:8}
       body.scan-app #panel-scan .panel-head h3{flex:1;text-align:center;font-size:1.06rem}
       body.scan-app #panel-scan .panel-head .free{display:none}
-      body.scan-app .app-back,body.scan-app .app-burger,body.pp-app .app-back,body.pp-app .app-burger{display:grid;place-items:center;width:40px;height:40px;flex:none;border:0;background:transparent;border-radius:50%;color:var(--ink);cursor:pointer;padding:0}
+      body.scan-app .app-back,body.scan-app .app-burger,body.pp-app .app-back,body.pp-app .app-burger,body.id-app .app-back,body.id-app .app-burger{display:grid;place-items:center;width:40px;height:40px;flex:none;border:0;background:transparent;border-radius:50%;color:var(--ink);cursor:pointer;padding:0}
       .app-back svg,.app-burger svg{width:23px;height:23px}
       body.scan-app #panel-scan .steps{display:none}
       body.scan-app .scan-work{flex:1;min-height:0;display:block;position:relative}
@@ -677,7 +677,7 @@
       body.scan-app #scanSlidersGroup input[type="range"]{accent-color:#14b8a6}
       body.scan-app .app-check{display:flex;align-items:center;gap:10px;font-size:.98rem;font-weight:500;margin-bottom:16px;cursor:pointer}
       .app-check input{width:21px;height:21px;accent-color:#14b8a6;flex:none}
-      body.scan-app .app-bar,body.pp-app .app-bar{display:flex;flex-direction:column;justify-content:center;min-height:calc(78px + env(safe-area-inset-bottom,0px));background:var(--surface);border-top:1px solid var(--line);padding:8px 12px calc(env(safe-area-inset-bottom,0px) + 14px);z-index:8}
+      body.scan-app .app-bar,body.pp-app .app-bar,body.id-app .app-bar{display:flex;flex-direction:column;justify-content:center;min-height:calc(78px + env(safe-area-inset-bottom,0px));background:var(--surface);border-top:1px solid var(--line);padding:8px 12px calc(env(safe-area-inset-bottom,0px) + 14px);z-index:8}
       .app-mainbar{display:flex}
       .app-tool{flex:1;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px 2px;color:var(--ink-soft);font:inherit;font-size:.8rem;font-weight:600;cursor:pointer;border-radius:12px}
       .app-tool svg{width:26px;height:26px}
@@ -689,8 +689,8 @@
       .app-pill:active{transform:scale(.97)}
       .app-pill.sel{background:#0a6b63;border-color:#0a6b63;color:#fff}
       .app-pill.amber{background:var(--amber,#e8a33d);border-color:var(--amber,#e8a33d);color:#fff}
-      body.scan-app .app-sheet.open,body.pp-app .app-sheet.open{display:block;position:absolute;left:12px;right:12px;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:9;background:var(--surface);border-radius:16px;box-shadow:0 22px 44px -12px rgba(9,38,40,.45);padding:8px}
-      body.scan-app .app-menu.open,body.pp-app .app-menu.open{display:block;position:absolute;top:calc(env(safe-area-inset-top,0px) + 62px);right:12px;z-index:9;background:var(--surface);border-radius:16px;box-shadow:0 22px 44px -12px rgba(9,38,40,.45);padding:8px;min-width:224px}
+      body.scan-app .app-sheet.open,body.pp-app .app-sheet.open,body.id-app .app-sheet.open{display:block;position:absolute;left:12px;right:12px;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:9;background:var(--surface);border-radius:16px;box-shadow:0 22px 44px -12px rgba(9,38,40,.45);padding:8px}
+      body.scan-app .app-menu.open,body.pp-app .app-menu.open,body.id-app .app-menu.open{display:block;position:absolute;top:calc(env(safe-area-inset-top,0px) + 62px);right:12px;z-index:9;background:var(--surface);border-radius:16px;box-shadow:0 22px 44px -12px rgba(9,38,40,.45);padding:8px;min-width:224px}
       .app-sheet button,.app-menu button{width:100%;border:0;background:transparent;font:inherit;font-weight:600;font-size:1rem;color:var(--ink);padding:13px 12px;border-radius:10px;display:flex;align-items:center;gap:12px;cursor:pointer;text-align:left}
       .app-sheet button:active,.app-menu button:active{background:var(--surface-2)}
       .app-sheet svg{width:21px;height:21px;color:#0a6b63;flex:none}
@@ -730,6 +730,47 @@
       .pp-zoom-row{flex:1;display:flex;align-items:center;gap:10px}
       .pp-zoom-row input[type="range"]{flex:1;accent-color:#0a6b63;min-height:36px}
       .pp-zoom-row output{font-weight:700;min-width:52px;text-align:right;font-variant-numeric:tabular-nums}
+    }
+    /* ===== ID card mobile app editor (same theme) ===== */
+    .id-sidebar,.id-topicons,.id-overlay{display:none}
+    @media (max-width:640px){
+      body.id-app{overflow:hidden}
+      body.id-app #panel-idcard{position:fixed;inset:0;z-index:40;border:0;border-radius:0;padding:0;display:flex;flex-direction:column;background:#eef3f1;box-shadow:none}
+      body.id-app #panel-idcard .panel-head{background:var(--surface);margin:0;padding:calc(env(safe-area-inset-top,0px) + 8px) 10px 8px;align-items:center;flex-wrap:nowrap;border-bottom:1px solid var(--line);z-index:8}
+      body.id-app #panel-idcard .panel-head h3{flex:1;text-align:center;font-size:1.06rem}
+      body.id-app #panel-idcard .panel-head .free,body.id-app #panel-idcard .panel-sub,body.id-app #panel-idcard .steps{display:none}
+      body.id-app .id-sidebar{display:flex;justify-content:center;background:var(--surface);padding:10px 14px;border-bottom:1px solid var(--line);z-index:8}
+      .id-seg{display:flex;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px}
+      .id-seg button{border:0;background:transparent;font:inherit;font-weight:600;font-size:.95rem;color:var(--ink-soft);padding:9px 22px;border-radius:9px;cursor:pointer}
+      .id-seg button.on{background:#0a6b63;color:#fff;box-shadow:0 6px 14px -6px rgba(10,107,99,.6)}
+      body.id-app .id-sides{flex:1;min-height:0;display:block;position:relative;background:radial-gradient(120% 90% at 50% 0%,#f4f8f6 0%,#e6eeeb 55%,#dbe7e2 100%)}
+      body.id-app .id-side{position:absolute;inset:0;display:grid;place-items:center;padding:64px 18px 30px}
+      body.id-app[data-id-side="front"] .id-side-back,body.id-app[data-id-side="back"] .id-side-front{display:none}
+      body.id-app .id-side > b,body.id-app .id-side .slider-row,body.id-app .id-side .ctl-group,body.id-app .id-side .row-btns{display:none}
+      body.id-app .id-frame{width:100%;max-width:560px;background:transparent;border-radius:0;overflow:visible}
+      body.id-app .id-frame canvas{border-radius:8px;box-shadow:0 18px 38px -12px rgba(10,50,52,.35)}
+      body.id-app .id-frame .drop{min-height:240px;background:rgba(255,255,255,.75)}
+      body.id-app .id-topicons{display:flex;gap:8px;position:absolute;top:14px;right:12px;z-index:6}
+      body.id-app #panel-idcard .actions{display:none}
+      body.id-app #idCropBox{flex:1;min-height:0;display:grid;place-items:center;padding:20px 16px;background:radial-gradient(120% 90% at 50% 0%,#f4f8f6 0%,#e6eeeb 55%,#dbe7e2 100%)}
+      body.id-app #idCropBox[hidden]{display:none}
+      body.id-app #idCropBox .hint,body.id-app #idCropBox .row-btns{display:none}
+      body.id-app #idCropWrap img{max-height:calc(100vh - 320px);max-height:calc(100dvh - 320px)}
+      body.id-editing .id-sides,body.id-editing .id-sidebar{display:none!important}
+      body.id-app .sheet-box{display:none}
+      body.id-app.id-output-open .sheet-box{display:block;position:absolute;inset:0;z-index:10;margin:0;background:rgba(8,30,32,.96);padding:calc(env(safe-area-inset-top,0px) + 18px) 20px 24px;overflow:auto}
+      body.id-app.id-output-open .sheet-box h4{color:#fff;text-align:center}
+      body.id-app.id-output-open .sheet-box .hint{color:rgba(255,255,255,.75);text-align:center}
+      body.id-app.id-output-open .sheet-stage{background:transparent;border:0;padding:6px}
+      body.id-app.id-output-open .sheet-stage canvas{width:min(340px,88vw)}
+      .id-output-close{display:none}
+      body.id-app.id-output-open .id-output-close{display:grid;place-items:center;position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);right:12px;width:42px;height:42px;border:0;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;cursor:pointer;z-index:11;padding:0}
+      .id-output-close svg{width:19px;height:19px}
+      body.id-app .id-overlay{display:block;position:absolute;left:0;right:0;bottom:calc(78px + env(safe-area-inset-bottom,0px));z-index:7;padding:56px 20px 20px;color:#fff;background:linear-gradient(180deg,rgba(5,22,24,0) 0%,rgba(5,22,24,.74) 28%,rgba(5,22,24,.97) 58%);transform:translateY(112%);transition:transform .4s cubic-bezier(.3,.8,.3,1)}
+      body.id-app .id-overlay.open{transform:translateY(0)}
+      .id-overlay .pp-color-row{margin-top:0}
+      .id-copy-btn{width:100%;margin-top:14px}
+      .id-copy-btn:disabled{opacity:.4}
     }
 </style>
   </head>
@@ -1301,7 +1342,17 @@
           </div>
           <!-- ============ ID CARD PANEL ============ -->
           <div class="panel" id="panel-idcard" role="tabpanel" aria-labelledby="tab-idcard" hidden>
-            <div class="panel-head"><h3>আইডি কার্ড</h3><span class="free">ফ্রি</span></div>
+            <div class="panel-head">
+              <button type="button" class="app-back" id="idAppBack" aria-label="পেছনে"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m6-7-7 7 7 7"/></svg></button>
+              <h3>আইডি কার্ড</h3><span class="free">ফ্রি</span>
+              <button type="button" class="app-burger" id="idAppBurger" aria-label="মেনু"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+            </div>
+            <div class="id-sidebar">
+              <div class="id-seg" role="group" aria-label="কার্ডের পাশ">
+                <button type="button" data-id-side-btn="front" class="on">সামনের পাশ</button>
+                <button type="button" data-id-side-btn="back">পেছনের পাশ</button>
+              </div>
+            </div>
             <p class="panel-sub">আইডি কার্ডের সামনের আর পেছনের ছবি আলাদা করে দিন — আউটপুটে উপরে সামনেরটা, নিচে পেছনেরটা আসবে। প্রতিটা পাশ ঠিক ৮৫.৬০ × ৫৩.৯৮ মিমি (স্ট্যান্ডার্ড আইডি কার্ড সাইজ)।</p>
             <ol class="steps">
               <li><i>১</i>সামনের ছবি দিন</li>
@@ -1310,7 +1361,7 @@
             </ol>
 
             <div class="id-sides">
-              <div class="id-side">
+              <div class="id-side id-side-front">
                 <b>সামনের পাশ</b>
                 <div class="id-frame">
                   <label class="drop" id="idDropFront">
@@ -1362,7 +1413,7 @@
                 </div>
               </div>
 
-              <div class="id-side">
+              <div class="id-side id-side-back">
                 <b>পেছনের পাশ</b>
                 <div class="id-frame">
                   <label class="drop" id="idDropBack">
@@ -1413,6 +1464,35 @@
                   </label>
                 </div>
               </div>
+              <div class="id-topicons">
+                <button type="button" class="app-glass" id="idAppOutput" aria-label="আউটপুট প্রিভিউ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                <button type="button" class="app-glass" id="idAppDownload" aria-label="সেভ করুন"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0 4.5-4.5M12 15 7.5 10.5M4 19h16"/></svg></button>
+                <button type="button" class="app-glass" id="idAppChange" aria-label="অন্য ছবি নিন"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m4 17 5-4 4 3 3-2 4 3"/></svg></button>
+              </div>
+            </div>
+
+            <div class="id-overlay" id="idColorOverlay">
+              <div class="pp-color-row">
+                <button type="button" class="app-pill id-mode-pill" data-id-mode="bw">সাদা-কালো</button>
+                <button type="button" class="app-pill id-mode-pill" data-id-mode="color">রঙিন পরিষ্কার</button>
+                <button type="button" class="app-pill id-mode-pill" data-id-mode="orig">আসল ছবি</button>
+              </div>
+              <div class="pp-slider-row">
+                <label>উজ্জ্বলতা <b id="idAppBrightOut">০</b></label>
+                <input type="range" id="idAppBright" min="-40" max="40" step="1" value="0" />
+              </div>
+              <div class="pp-slider-row">
+                <label>কনট্রাস্ট <b id="idAppContrastOut">০</b></label>
+                <input type="range" id="idAppContrast" min="-40" max="60" step="1" value="0" />
+              </div>
+              <div class="pp-slider-row">
+                <label>লেখা গাঢ় করা <b id="idAppDarkenOut">০</b></label>
+                <input type="range" id="idAppDarken" min="0" max="100" step="1" value="0" />
+              </div>
+              <div class="pp-color-row">
+                <button type="button" class="app-pill" id="idAppColorReset">রঙ রিসেট</button>
+                <button type="button" class="app-pill id-copy-btn" id="idAppCopyColor" style="margin-top:0">সামনের রঙ পেছনে কপি</button>
+              </div>
             </div>
 
             <div class="crop-box" id="idCropBox" hidden>
@@ -1448,9 +1528,50 @@
             </div>
 
             <div class="sheet-box" id="idSheetBox" hidden>
+              <button type="button" class="id-output-close" id="idOutputClose" aria-label="বন্ধ করুন"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
               <h4>আউটপুট — A4 পাতায় এভাবে আসবে (উপরে সামনের পাশ, নিচে পেছনের পাশ)</h4>
               <div class="sheet-stage"><canvas id="idSheetCanvas" width="1748" height="2480"></canvas></div>
               <p class="hint" style="margin-top:10px">প্রিন্টের সময় কাগজ <b>A4</b> আর স্কেল <b>১০০%</b> রাখুন — তাহলে প্রতিটা পাশ ঠিক ৮৫.৬০ × ৫৩.৯৮ মিমি হবে। ড্যাশ দাগ বরাবর কাটলেই হবে।</p>
+            </div>
+            <div class="app-bar" id="idAppBar">
+              <div class="app-mainbar" id="idAppMainBar">
+                <button type="button" class="app-tool" data-id-tool="crop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2.5v15h15M2.5 6h15v15"/></svg>ক্রপ</button>
+                <button type="button" class="app-tool" data-id-tool="color"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v18a9 9 0 0 1 0-18z" fill="currentColor" stroke="none"/></svg>রঙ</button>
+                <button type="button" class="app-tool" data-id-tool="zoom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8M11 8v6M8 11h6"/></svg>জুম</button>
+                <button type="button" class="app-tool" data-id-tool="rotate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1M20.8 3.8v4.4h-4.4"/></svg>রোটেট</button>
+              </div>
+              <div class="app-subbar" id="idAppSubCrop">
+                <button type="button" class="app-close" data-id-close aria-label="বন্ধ করুন"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+                <button type="button" class="app-pill" id="idAppAutoCrop">অটো ক্রপ</button>
+                <button type="button" class="app-pill" id="idAppManualCrop">ম্যানুয়াল ক্রপ</button>
+              </div>
+              <div class="app-subbar" id="idAppSubCropApply">
+                <button type="button" class="app-pill" id="idAppCropCancel">বাতিল</button>
+                <button type="button" class="app-pill amber" id="idAppCropApply">ক্রপ প্রয়োগ করুন</button>
+              </div>
+              <div class="app-subbar" id="idAppSubZoom">
+                <button type="button" class="app-close" data-id-close aria-label="বন্ধ করুন"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+                <div class="pp-zoom-row">
+                  <input type="range" id="idAppZoom" min="100" max="300" step="2" value="100" aria-label="জুম" />
+                  <output id="idAppZoomOut">১০০%</output>
+                </div>
+              </div>
+              <div class="app-subbar" id="idAppSubRotate">
+                <button type="button" class="app-close" data-id-close aria-label="বন্ধ করুন"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+                <button type="button" class="app-pill" id="idAppRot">৯০° ঘোরান</button>
+                <button type="button" class="app-pill" id="idAppResetPos">অবস্থান রিসেট</button>
+              </div>
+            </div>
+            <div class="app-sheet" id="idAppSheet">
+              <button type="button" id="idAppSaveJpg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m4 17 5-4 4 3 3-2 4 3"/></svg>আউটপুট JPG সেভ</button>
+              <button type="button" id="idAppSavePdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v14H7zM14 3v4h4"/></svg>PDF সেভ</button>
+              <button type="button" id="idAppPrint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8V4h10v4M7 16H4V8h16v8h-3M7 13h10v7H7z"/></svg>প্রিন্ট</button>
+            </div>
+            <div class="app-menu" id="idAppMenu">
+              <button type="button" data-id-nav="home">হোম</button>
+              <button type="button" data-id-nav="scan">ডকুমেন্ট স্ক্যান</button>
+              <button type="button" data-id-nav="idcard">আইডি কার্ড</button>
+              <button type="button" data-id-nav="passport">পাসপোর্ট সাইজ ছবি</button>
             </div>
           </div>
         </section>
@@ -1538,7 +1659,7 @@
             var path = name === "scan" ? "/document-scan" : name === "idcard" ? "/id-card" : "/passport-photo";
             try{ history.pushState(null, "", path); }catch(err){}
           }
-          updateScanApp(); updatePpApp();
+          updateScanApp(); updatePpApp(); updateIdApp();
         }
         function showHome(push){
           document.body.classList.remove("tool-page");
@@ -1554,7 +1675,7 @@
           if(push !== false){
             try{ history.pushState(null, "", "/"); }catch(err){}
           }
-          updateScanApp(); updatePpApp();
+          updateScanApp(); updatePpApp(); updateIdApp();
         }
         function tabFromPath(){
           var path = (location.pathname || "/").replace(/\/$/, "");
@@ -2733,6 +2854,129 @@
           });
           window.addEventListener("resize", updatePpApp);
         })();
+        /* ---- ID card mobile app editor (same theme) ---- */
+        var idBarState = "main";
+        var idAppSide = "front";
+        function idPre(){ return idAppSide === "front" ? "Front" : "Back"; }
+        function showIdBar(name){
+          idBarState = name;
+          var bars = { main:"idAppMainBar", crop:"idAppSubCrop", cropApply:"idAppSubCropApply", zoom:"idAppSubZoom", rotate:"idAppSubRotate" };
+          for(var k in bars){ var el = $(bars[k]); if(el) el.style.display = (k === name) ? "flex" : "none"; }
+          var tools = document.querySelectorAll("[data-id-tool]");
+          for(var i=0;i<tools.length;i++){
+            var t = tools[i].getAttribute("data-id-tool");
+            tools[i].classList.toggle("on", t === name || (t === "color" && $("idColorOverlay").classList.contains("open")));
+          }
+        }
+        function updateIdApp(){
+          var on = false;
+          try{
+            on = window.matchMedia("(max-width: 640px)").matches
+              && typeof idc !== "undefined" && !!(idc.front.img || idc.back.img)
+              && !$("panel-idcard").hidden;
+          }catch(err){ on = false; }
+          document.body.classList.toggle("id-app", on);
+          document.body.setAttribute("data-id-side", idAppSide);
+          var editing = on && !$("idCropBox").hidden;
+          document.body.classList.toggle("id-editing", editing);
+          if(!on){
+            document.body.classList.remove("id-output-open");
+            $("idColorOverlay").classList.remove("open");
+            $("idAppSheet").classList.remove("open");
+            $("idAppMenu").classList.remove("open");
+            return;
+          }
+          if(editing){ if(idBarState !== "cropApply") showIdBar("cropApply"); }
+          else if(idBarState === "cropApply"){ showIdBar("main"); }
+          var sideBtns = document.querySelectorAll("[data-id-side-btn]");
+          for(var i=0;i<sideBtns.length;i++) sideBtns[i].classList.toggle("on", sideBtns[i].getAttribute("data-id-side-btn") === idAppSide);
+          var s = idc[idAppSide];
+          var modePills = document.querySelectorAll(".id-mode-pill");
+          for(var m=0;m<modePills.length;m++) modePills[m].classList.toggle("sel", modePills[m].getAttribute("data-id-mode") === s.mode);
+          $("idAppBright").value = s.bright; $("idAppBrightOut").textContent = bn(s.bright);
+          $("idAppContrast").value = s.contrast; $("idAppContrastOut").textContent = bn(s.contrast);
+          $("idAppDarken").value = s.darken; $("idAppDarkenOut").textContent = bn(s.darken);
+          $("idAppZoom").value = Math.round(s.zoom * 100);
+          $("idAppZoomOut").textContent = bn(Math.round(s.zoom * 100)) + "%";
+          $("idAppCopyColor").disabled = !(idc.front.img && idc.back.img);
+          showIdBar(idBarState);
+        }
+        (function(){
+          var sideBtns = document.querySelectorAll("[data-id-side-btn]");
+          for(var i=0;i<sideBtns.length;i++){
+            sideBtns[i].addEventListener("click", function(){
+              idAppSide = this.getAttribute("data-id-side-btn");
+              updateIdApp();
+            });
+          }
+          var tools = document.querySelectorAll("[data-id-tool]");
+          for(var t=0;t<tools.length;t++){
+            tools[t].addEventListener("click", function(){
+              var tool = this.getAttribute("data-id-tool");
+              $("idAppSheet").classList.remove("open");
+              $("idAppMenu").classList.remove("open");
+              if(tool === "color"){
+                $("idColorOverlay").classList.toggle("open");
+                showIdBar("main");
+              } else {
+                $("idColorOverlay").classList.remove("open");
+                showIdBar(tool);
+              }
+            });
+          }
+          var closes = document.querySelectorAll("[data-id-close]");
+          for(var c=0;c<closes.length;c++) closes[c].addEventListener("click", function(){ showIdBar("main"); });
+          function proxySide(id, base){ $(id).addEventListener("click", function(){ $(base + idPre()).click(); }); }
+          proxySide("idAppAutoCrop","idAutoCrop"); proxySide("idAppManualCrop","idManualCrop");
+          proxySide("idAppRot","idRot"); proxySide("idAppResetPos","idReset");
+          proxySide("idAppColorReset","idColorReset");
+          function proxy(id, target){ $(id).addEventListener("click", function(){ $(target).click(); }); }
+          proxy("idAppCropCancel","idCropCancel"); proxy("idAppCropApply","idCropApply");
+          proxy("idAppCopyColor","idCopyFrontToBack");
+          var modePills = document.querySelectorAll(".id-mode-pill");
+          for(var m=0;m<modePills.length;m++){
+            modePills[m].addEventListener("click", function(){
+              var btn = document.querySelector('#idModes' + idPre() + ' button[data-mode="' + this.getAttribute("data-id-mode") + '"]');
+              if(btn) btn.click();
+            });
+          }
+          function sliderProxy(appId, outId, base){
+            $(appId).addEventListener("input", function(){
+              var target = $(base + idPre());
+              target.value = this.value;
+              if(outId) $(outId).textContent = bn(this.value) + (base === "idZoom" ? "%" : "");
+              target.dispatchEvent(new Event("input", { bubbles:true }));
+            });
+          }
+          sliderProxy("idAppBright","idAppBrightOut","idBright");
+          sliderProxy("idAppContrast","idAppContrastOut","idContrast");
+          sliderProxy("idAppDarken","idAppDarkenOut","idDarken");
+          sliderProxy("idAppZoom","idAppZoomOut","idZoom");
+          $("idAppDownload").addEventListener("click", function(){
+            $("idAppMenu").classList.remove("open");
+            $("idAppSheet").classList.toggle("open");
+          });
+          $("idAppSaveJpg").addEventListener("click", function(){ $("idAppSheet").classList.remove("open"); $("idDownloadJpg").click(); });
+          $("idAppSavePdf").addEventListener("click", function(){ $("idAppSheet").classList.remove("open"); $("idDownloadPdf").click(); });
+          $("idAppPrint").addEventListener("click", function(){ $("idAppSheet").classList.remove("open"); $("idPrint").click(); });
+          $("idAppChange").addEventListener("click", function(){ $("idFile" + idPre() + "2").click(); });
+          $("idAppOutput").addEventListener("click", function(){ document.body.classList.add("id-output-open"); });
+          $("idOutputClose").addEventListener("click", function(){ document.body.classList.remove("id-output-open"); });
+          $("idAppBack").addEventListener("click", function(){ showHome(); });
+          $("idAppBurger").addEventListener("click", function(){
+            $("idAppSheet").classList.remove("open");
+            $("idAppMenu").classList.toggle("open");
+          });
+          var navs = document.querySelectorAll("[data-id-nav]");
+          for(var n=0;n<navs.length;n++){
+            navs[n].addEventListener("click", function(){
+              $("idAppMenu").classList.remove("open");
+              var dest = this.getAttribute("data-id-nav");
+              if(dest === "home") showHome(); else selectTab(dest);
+            });
+          }
+          window.addEventListener("resize", updateIdApp);
+        })();
         $("scanRotL").addEventListener("click", function(){ rotateCurrent(-1); });
         $("scanRotR").addEventListener("click", function(){ rotateCurrent(1); });
         $("scanReset").addEventListener("click", function(){
@@ -3511,6 +3755,7 @@
           $("idPrint").disabled = !any;
           $("idCopyFrontToBack").disabled = !(idc.front.img && idc.back.img);
           if(any) $("idSheetBox").hidden = false;
+          updateIdApp();
         }
         function syncIdColorUI(which){
           var s = idc[which];
@@ -3520,6 +3765,7 @@
           $("idDarken" + pre).value = s.darken; $("idDarken" + pre + "Out").textContent = bn(s.darken);
           var btns = $("idModes" + pre).querySelectorAll("button");
           for(var i=0; i<btns.length; i++) btns[i].classList.toggle("on", btns[i].getAttribute("data-mode") === s.mode);
+          updateIdApp();
         }
         function setIdImage(which, img, resetAdj){
           var s = idc[which];
@@ -3539,6 +3785,7 @@
           $("idDrop" + pre).hidden = true;
           $("idCanvas" + pre).hidden = false;
           $("idChange" + pre + "Wrap").hidden = false;
+          idAppSide = which;
           idEnableActions();
           renderIdSide(which);
         }
@@ -3655,12 +3902,14 @@
           idCrop = { which: which, pts: autoDetectCorners(s.img) || [{x:0.02,y:0.02},{x:0.98,y:0.02},{x:0.98,y:0.98},{x:0.02,y:0.98}] };
           $("idCropImg").src = s.dataURL;
           $("idCropBox").hidden = false;
-          $("idCropBox").scrollIntoView({ behavior: "smooth", block: "nearest" });
+          if(!document.body.classList.contains("id-app")) $("idCropBox").scrollIntoView({ behavior: "smooth", block: "nearest" });
           setTimeout(syncIdCropOverlay, 30);
+          updateIdApp();
         }
         function closeIdCrop(){
           idCrop = null; idCropDrag = null;
           $("idCropBox").hidden = true;
+          updateIdApp();
         }
         $("idCropCancel").addEventListener("click", closeIdCrop);
         $("idCropApply").addEventListener("click", function(){
