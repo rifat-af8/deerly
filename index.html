@@ -3724,7 +3724,7 @@
           var cw = 713, ch = 449, gap = 100; /* 85.60 x 53.98 mm at 8.324 px/mm */
           var x = (W - cw) / 2;
           var y0 = (H - (ch * 2 + gap)) / 2;
-          var rows = [["front", y0, "সামনের পাশ"], ["back", y0 + ch + gap, "পেছনের পাশ"]];
+          var rows = [["front", y0], ["back", y0 + ch + gap]];
           for(var i=0; i<rows.length; i++){
             var s = idc[rows[i][0]], yy = rows[i][1];
             drawIdSideTo(ctx, x, yy, cw, ch, s);
@@ -3734,8 +3734,6 @@
               ctx.strokeRect(x, yy, cw, ch);
               ctx.restore();
             }
-            ctx.fillStyle = "#5b6b66"; ctx.font = "500 34px 'Hind Siliguri', sans-serif"; ctx.textAlign = "center";
-            ctx.fillText(rows[i][2], W / 2, yy - 28);
           }
         }
         function renderIdSheet(){
