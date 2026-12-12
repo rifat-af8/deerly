@@ -87,13 +87,12 @@
         display:grid; grid-template-columns:1.05fr .95fr; gap:48px; align-items:center;
         padding:64px 0 52px;
       }
-      .hero::before{
-        content:""; position:absolute; inset:-40px -70px; z-index:-1; pointer-events:none;
+      body:not(.tool-page)::before{
+        content:""; position:absolute; top:0; left:0; right:0; height:880px;
+        z-index:-1; pointer-events:none;
         background:
-          radial-gradient(560px 380px at 88% 6%, rgba(14,125,140,.17), transparent 65%),
-          radial-gradient(480px 340px at 0% 32%, rgba(240,168,50,.13), transparent 65%);
-        -webkit-mask-image:radial-gradient(115% 115% at 50% 42%, #000 52%, transparent 76%);
-                mask-image:radial-gradient(115% 115% at 50% 42%, #000 52%, transparent 76%);
+          radial-gradient(620px 430px at 79% 30px, rgba(14,125,140,.17), transparent 68%),
+          radial-gradient(560px 400px at 7% 190px, rgba(240,168,50,.13), transparent 68%);
       }
       .hero-badge{
         display:inline-flex; align-items:center; gap:9px;
