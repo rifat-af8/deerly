@@ -1406,10 +1406,11 @@
                 <div class="id-frame">
                   <div class="drop" id="idDropFront">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="11" r="2"/><path d="M5.5 16c.7-1.8 1.7-2.6 3-2.6s2.3.8 3 2.6M14 9.5h5M14 13h5"/></svg>
-                    <b>সামনের ছবি দিন</b>
+                    <b>সামনের ছবি আপলোড দিন / সরাসরি ছবি তুলুন</b>
                     <div class="drop-btns">
-                      <button type="button" class="btn-small drop-btn cam" data-id-cam="front"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="14" r="3.5"/></svg>ছবি তুলুন</button><input class="visually-hidden" type="file" id="idFileFrontCam" accept="image/*" capture="environment" />
-                      <label class="btn-small drop-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m4 17 5-4 4 3 3-2 4 3"/></svg>গ্যালারি থেকে নিন<input class="visually-hidden" type="file" id="idFileFront" accept="image/*" /></label>
+                      <button type="button" class="btn-small drop-btn cam" data-id-upload="front" style="display:inline-flex"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V5m0 0 4 4m-4-4L8 9"/><path d="M4 17v1.5A2.5 2.5 0 0 0 6.5 21h11A2.5 2.5 0 0 0 20 18.5V17"/></svg>আপলোড করুন</button>
+                      <input class="visually-hidden" type="file" id="idFileFrontCam" accept="image/*" capture="environment" />
+                      <input class="visually-hidden" type="file" id="idFileFront" accept="image/*" />
                     </div>
                   </div>
                   <canvas id="idCanvasFront" width="700" height="441" hidden></canvas>
@@ -1461,10 +1462,11 @@
                 <div class="id-frame">
                   <div class="drop" id="idDropBack">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="11" r="2"/><path d="M5.5 16c.7-1.8 1.7-2.6 3-2.6s2.3.8 3 2.6M14 9.5h5M14 13h5"/></svg>
-                    <b>পেছনের ছবি দিন</b>
+                    <b>পেছনের ছবি আপলোড দিন / সরাসরি ছবি তুলুন</b>
                     <div class="drop-btns">
-                      <button type="button" class="btn-small drop-btn cam" data-id-cam="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="14" r="3.5"/></svg>ছবি তুলুন</button><input class="visually-hidden" type="file" id="idFileBackCam" accept="image/*" capture="environment" />
-                      <label class="btn-small drop-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m4 17 5-4 4 3 3-2 4 3"/></svg>গ্যালারি থেকে নিন<input class="visually-hidden" type="file" id="idFileBack" accept="image/*" /></label>
+                      <button type="button" class="btn-small drop-btn cam" data-id-upload="back" style="display:inline-flex"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V5m0 0 4 4m-4-4L8 9"/><path d="M4 17v1.5A2.5 2.5 0 0 0 6.5 21h11A2.5 2.5 0 0 0 20 18.5V17"/></svg>আপলোড করুন</button>
+                      <input class="visually-hidden" type="file" id="idFileBackCam" accept="image/*" capture="environment" />
+                      <input class="visually-hidden" type="file" id="idFileBack" accept="image/*" />
                     </div>
                   </div>
                   <canvas id="idCanvasBack" width="700" height="441" hidden></canvas>
@@ -1639,6 +1641,11 @@
     <div class="choice-sheet" id="scanChoiceSheet" role="dialog" aria-label="ছবি দেওয়ার উপায় বাছুন">
       <button type="button" class="choice-cam" id="scanChoiceCam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="14" r="3.5"/></svg>সরাসরি ছবি তুলুন</button>
       <button type="button" id="scanChoiceGal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m4 17 5-4 4 3 3-2 4 3"/></svg>গ্যালারি / PDF থেকে আপলোড</button>
+    </div>
+
+    <div class="choice-sheet" id="idChoiceSheet" role="dialog" aria-label="ছবি দেওয়ার উপায় বাছুন">
+      <button type="button" class="choice-cam" id="idChoiceCam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="14" r="3.5"/></svg>সরাসরি ছবি তুলুন</button>
+      <button type="button" id="idChoiceGal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="m4 17 5-4 4 3 3-2 4 3"/></svg>গ্যালারি থেকে আপলোড</button>
     </div>
 
     <div class="cam-overlay" id="camOverlay" hidden>
@@ -3150,7 +3157,32 @@
           });
           $("scanChoiceCam").addEventListener("click", function(){ closeScanChoice(); openScanCamera(); });
           $("scanChoiceGal").addEventListener("click", function(){ closeScanChoice(); $("scanFile").click(); });
-          $("sheetBackdrop").addEventListener("click", closeScanChoice);
+          $("sheetBackdrop").addEventListener("click", function(){
+            closeScanChoice();
+            $("idChoiceSheet").classList.remove("open");
+          });
+          var idChoiceSide = "front";
+          function closeIdChoice(){
+            $("idChoiceSheet").classList.remove("open");
+            $("sheetBackdrop").hidden = true;
+          }
+          var idUploadBtns = document.querySelectorAll("[data-id-upload]");
+          for(var u=0;u<idUploadBtns.length;u++){
+            idUploadBtns[u].addEventListener("click", function(){
+              idChoiceSide = this.getAttribute("data-id-upload");
+              if(window.matchMedia("(max-width: 640px)").matches){
+                $("sheetBackdrop").hidden = false;
+                $("idChoiceSheet").classList.add("open");
+              } else {
+                $("idFile" + (idChoiceSide === "front" ? "Front" : "Back")).click();
+              }
+            });
+          }
+          $("idChoiceCam").addEventListener("click", function(){ closeIdChoice(); openIdCamera(idChoiceSide); });
+          $("idChoiceGal").addEventListener("click", function(){
+            closeIdChoice();
+            $("idFile" + (idChoiceSide === "front" ? "Front" : "Back")).click();
+          });
           $("camClose").addEventListener("click", closeIdCamera);
           $("camFlip").addEventListener("click", function(){
             camFacing = camFacing === "environment" ? "user" : "environment";
