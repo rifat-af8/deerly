@@ -1918,13 +1918,15 @@
           R=boxBlur(R,2); G=boxBlur(G,2); B=boxBlur(B,2); gray=boxBlur(gray,2);
 
           /* gradient magnitude (Sobel) for edge scoring */
-          var grad=new Float32Array(n);
+          var grad=new Float32Array(n), gradAng=new Uint8Array(n);
           for(y=1;y<h-1;y++) for(x=1;x<w-1;x++){
             var gx=-gray[(y-1)*w+x-1]-2*gray[y*w+x-1]-gray[(y+1)*w+x-1]
                    +gray[(y-1)*w+x+1]+2*gray[y*w+x+1]+gray[(y+1)*w+x+1];
             var gy=-gray[(y-1)*w+x-1]-2*gray[(y-1)*w+x]-gray[(y-1)*w+x+1]
                    +gray[(y+1)*w+x-1]+2*gray[(y+1)*w+x]+gray[(y+1)*w+x+1];
             grad[y*w+x]=Math.sqrt(gx*gx+gy*gy)/4;
+            var ang=Math.atan2(gy,gx)*180/Math.PI; if(ang<0) ang+=180; if(ang>=180) ang-=180;
+            gradAng[y*w+x]=Math.round(ang)%180;
           }
 
           function otsu(vals, maxV){
@@ -1964,13 +1966,20 @@
             mDark[i]=gray[i]<grayThr?1:0;
           }
           var bgGray=0.299*bgR+0.587*bgG+0.114*bgB;
-          var mBright2=new Uint8Array(n), mDark2=new Uint8Array(n);
-          for(i=0;i<n;i++){
-            mBright2[i]=gray[i]>bgGray+14?1:0;
-            mDark2[i]=gray[i]<bgGray-14?1:0;
-          }
           masks.push(mDist); masks.push(mDist2); masks.push(mBright); masks.push(mDark);
-          masks.push(mBright2); masks.push(mDark2);
+          [8,22,38].forEach(function(off){
+            var mb=new Uint8Array(n), md=new Uint8Array(n);
+            for(i=0;i<n;i++){
+              mb[i]=gray[i]>bgGray+off?1:0;
+              md[i]=gray[i]<bgGray-off?1:0;
+            }
+            masks.push(mb); masks.push(md);
+          });
+          [14,42].forEach(function(dt){
+            var mm=new Uint8Array(n);
+            for(i=0;i<n;i++) mm[i]=dist[i]>dt?1:0;
+            masks.push(mm);
+          });
 
           /* morphological close then open via integral image */
           function morph(mask, r, dilate){
@@ -1993,9 +2002,9 @@
             return m;
           }
 
-          /* largest connected component; returns {mask, area} */
-          function largestComponent(mask){
-            var label=new Int32Array(n), best=0, bestArea=0, cur=0;
+          /* top connected components by area; returns [{mask, area}] */
+          function topComponents(mask, maxCount){
+            var label=new Int32Array(n), cur=0, areas=[0];
             var stack=new Int32Array(n);
             for(i=0;i<n;i++){
               if(!mask[i]||label[i]) continue;
@@ -2008,12 +2017,17 @@
                 if(py>0   && mask[p-w] && !label[p-w]){ label[p-w]=cur; stack[sp++]=p-w; }
                 if(py<h-1 && mask[p+w] && !label[p+w]){ label[p+w]=cur; stack[sp++]=p+w; }
               }
-              if(area>bestArea){ bestArea=area; best=cur; }
+              areas[cur]=area;
             }
-            if(!best) return null;
-            var out=new Uint8Array(n);
-            for(i=0;i<n;i++) out[i]=label[i]===best?1:0;
-            return { mask:out, area:bestArea };
+            var order=[];
+            for(var k=1;k<=cur;k++) if(areas[k]>=n*0.06) order.push(k);
+            order.sort(function(a,b){ return areas[b]-areas[a]; });
+            order=order.slice(0,maxCount);
+            return order.map(function(id){
+              var out=new Uint8Array(n);
+              for(i=0;i<n;i++) out[i]=label[i]===id?1:0;
+              return { mask:out, area:areas[id] };
+            });
           }
 
           /* convex hull (monotonic chain) from row/column extremes */
@@ -2141,7 +2155,14 @@
             }
             /* rectangularity: blob should fill the quad */
             var rect=compArea/area;
-            if(rect<0.72||rect>1.06) return -1;
+            if(rect<0.60||rect>1.08) return -1;
+            /* penalise corners glued to the image border (usually background) */
+            var borderPenalty=1;
+            for(k=0;k<4;k++){
+              var mx=Math.min(q[k].x, w-1-q[k].x), my=Math.min(q[k].y, h-1-q[k].y);
+              if(mx<w*0.012) borderPenalty*=0.75;
+              if(my<h*0.012) borderPenalty*=0.75;
+            }
             /* edge strength along perimeter */
             var edgeSum=0, edgeCnt=0;
             for(k=0;k<4;k++){
@@ -2158,7 +2179,121 @@
               }
             }
             var edge=edgeCnt?edgeSum/edgeCnt:0;
-            return edge*Math.pow(rect,2)*angleFactor;
+            /* brightness step across the border should be consistent in sign:
+               real paper edge = steady step, patterned background = random */
+            var stepSum=0, stepAbs=0, stepCnt=0;
+            for(k=0;k<4;k++){
+              var a0=q[k], a1=q[(k+1)%4];
+              var ex=a1.x-a0.x, ey=a1.y-a0.y, el=Math.sqrt(ex*ex+ey*ey)||1;
+              var nx=-ey/el, ny=ex/el; /* one side normal */
+              var cxq=(q[0].x+q[1].x+q[2].x+q[3].x)/4, cyq=(q[0].y+q[1].y+q[2].y+q[3].y)/4;
+              var midx=(a0.x+a1.x)/2, midy=(a0.y+a1.y)/2;
+              if((cxq-midx)*nx+(cyq-midy)*ny<0){ nx=-nx; ny=-ny; } /* normal -> inside */
+              var steps2=Math.max(8, Math.round(el/4));
+              for(var s3=1;s3<steps2;s3++){
+                var bx=a0.x+ex*s3/steps2, by=a0.y+ey*s3/steps2;
+                var ix=Math.round(bx+nx*5), iy=Math.round(by+ny*5);
+                var ox=Math.round(bx-nx*5), oy=Math.round(by-ny*5);
+                if(ix<0||ix>=w||iy<0||iy>=h||ox<0||ox>=w||oy<0||oy>=h) continue;
+                var step=gray[iy*w+ix]-gray[oy*w+ox];
+                stepSum+=step; stepAbs+=Math.abs(step); stepCnt++;
+              }
+            }
+            var consistency=stepAbs>0?Math.abs(stepSum)/stepAbs:0;
+            var stepScore=stepCnt?Math.min(30, Math.abs(stepSum)/stepCnt):0;
+            var areaFactor=Math.min(1, Math.sqrt(ratio/0.30));
+            /* interior should look like paper: mostly smooth, text aside.
+               Patterned background inside the quad raises mean gradient. */
+            var inGrad=0, inCnt=0;
+            for(var v2=0.06; v2<0.97; v2+=0.045){
+              for(var u2=0.06; u2<0.97; u2+=0.045){
+                var tx=q[0].x+(q[1].x-q[0].x)*u2, ty=q[0].y+(q[1].y-q[0].y)*u2;
+                var bx2=q[3].x+(q[2].x-q[3].x)*u2, by2=q[3].y+(q[2].y-q[3].y)*u2;
+                var sx=Math.round(tx+(bx2-tx)*v2), sy=Math.round(ty+(by2-ty)*v2);
+                if(sx<0||sx>=w||sy<0||sy>=h) continue;
+                inGrad+=Math.min(grad[sy*w+sx],50); inCnt++;
+              }
+            }
+            var meanInGrad=inCnt?inGrad/inCnt:50;
+            var interiorFactor=Math.exp(-meanInGrad/22);
+            /* main document usually sits near the centre */
+            var qcx=(q[0].x+q[1].x+q[2].x+q[3].x)/4, qcy=(q[0].y+q[1].y+q[2].y+q[3].y)/4;
+            var cdx=(qcx-w/2)/w, cdy=(qcy-h/2)/h;
+            var centerFactor=Math.exp(-(cdx*cdx+cdy*cdy)*1.6);
+            return (edge+stepScore*1.4)*(0.35+0.65*consistency)*Math.pow(Math.min(rect,1),4)*angleFactor*borderPenalty*areaFactor*interiorFactor*centerFactor;
+          }
+
+
+          /* --- Hough line candidates: paper edges are long straight lines even
+                 when colours merge (overlapping pages, patterned bedsheet) --- */
+          function houghQuads(){
+            var thetas=[], cosT=[], sinT=[], t;
+            for(t=0;t<180;t+=1){ var rad=t*Math.PI/180; thetas.push(rad); cosT.push(Math.cos(rad)); sinT.push(Math.sin(rad)); }
+            var diag=Math.ceil(Math.sqrt(w*w+h*h)), rhoStep=2;
+            var rhoBins=Math.ceil(2*diag/rhoStep)+1;
+            var acc=new Int32Array(180*rhoBins);
+            var edgePts=[];
+            for(y=1;y<h-1;y++) for(x=1;x<w-1;x++){
+              if(grad[y*w+x]>13) edgePts.push(x,y);
+            }
+            if(edgePts.length<200) return [];
+            var stride=Math.max(1, Math.floor(edgePts.length/2/14000));
+            for(var pi=0; pi<edgePts.length; pi+=2*stride){
+              var px=edgePts[pi], py=edgePts[pi+1];
+              var baseAng=gradAng[py*w+px];
+              for(var dt2=-6; dt2<=6; dt2+=2){
+                t=(baseAng+dt2+180)%180;
+                var rho=px*cosT[t]+py*sinT[t];
+                var bin=Math.round((rho+diag)/rhoStep);
+                acc[t*rhoBins+bin]+=Math.min(3, grad[py*w+px]/12);
+              }
+            }
+            /* peaks with non-max suppression */
+            var peaks=[];
+            for(t=0;t<180;t++) for(var b=0;b<rhoBins;b++){
+              var v=acc[t*rhoBins+b];
+              if(v<Math.min(w,h)*0.30/stride) continue;
+              peaks.push({theta:t, rho:b*rhoStep-diag, votes:v});
+            }
+            peaks.sort(function(a,b2){ return b2.votes-a.votes; });
+            var lines=[], bucketCount={};
+            for(var qi=0; qi<peaks.length && lines.length<24; qi++){
+              var p=peaks[qi], dup=false;
+              for(var li=0; li<lines.length; li++){
+                var dt=Math.abs(lines[li].theta-p.theta); dt=Math.min(dt,180-dt);
+                if(dt<7 && Math.abs(lines[li].rho-p.rho)<14){ dup=true; break; }
+              }
+              if(dup) continue;
+              var bucket=Math.floor(p.theta/15);
+              if((bucketCount[bucket]||0)>=5) continue;
+              bucketCount[bucket]=(bucketCount[bucket]||0)+1;
+              lines.push(p);
+            }
+            function intersect(l1,l2){
+              var c1=Math.cos(l1.theta*Math.PI/180), s1=Math.sin(l1.theta*Math.PI/180);
+              var c2=Math.cos(l2.theta*Math.PI/180), s2=Math.sin(l2.theta*Math.PI/180);
+              var den=c1*s2-c2*s1;
+              if(Math.abs(den)<0.25) return null;
+              return { x:(l1.rho*s2-l2.rho*s1)/den, y:(c1*l2.rho-c2*l1.rho)/den };
+            }
+            function angDiff(a,b2){ var d=Math.abs(a-b2)%180; return Math.min(d,180-d); }
+            var quads=[];
+            for(var a=0;a<lines.length;a++) for(var b3=a+1;b3<lines.length;b3++){
+              if(angDiff(lines[a].theta,lines[b3].theta)>28) continue;      /* pair 1 ~parallel */
+              if(Math.abs(lines[a].rho-lines[b3].rho)<Math.min(w,h)*0.25) continue;
+              for(var c=0;c<lines.length;c++) for(var d2=c+1;d2<lines.length;d2++){
+                if(c===a||c===b3||d2===a||d2===b3) continue;
+                if(angDiff(lines[c].theta,lines[d2].theta)>28) continue;    /* pair 2 ~parallel */
+                if(Math.abs(lines[c].rho-lines[d2].rho)<Math.min(w,h)*0.25) continue;
+                var between=angDiff(lines[a].theta,lines[c].theta);
+                if(between<55||between>125) continue;                        /* pairs ~perpendicular */
+                var p1=intersect(lines[a],lines[c]), p2=intersect(lines[a],lines[d2]);
+                var p3=intersect(lines[b3],lines[d2]), p4=intersect(lines[b3],lines[c]);
+                if(!p1||!p2||!p3||!p4) continue;
+                quads.push(orderQuad([p1,p2,p3,p4]));
+              }
+            }
+            return quads;
           }
 
           var bestQuad=null, bestScore=0, seenMasks={};
@@ -2170,14 +2305,22 @@
             if(seenMasks[key]) continue;
             seenMasks[key]=1;
             var cleaned=cleanMask(masks[mi]);
-            var comp=largestComponent(cleaned);
-            if(!comp) continue;
-            if(comp.area<n*0.10||comp.area>n*0.985) continue;
-            var hull=hullPoints(comp.mask);
-            if(!hull||hull.length<4) continue;
-            var quad=quadFromHull(hull);
-            var score=scoreQuad(quad, comp.area);
-            if(score>bestScore){ bestScore=score; bestQuad=quad; }
+            var comps=topComponents(cleaned, 4);
+            for(var ci=0; ci<comps.length; ci++){
+              var comp=comps[ci];
+              if(comp.area<n*0.08||comp.area>n*0.985) continue;
+              var hull=hullPoints(comp.mask);
+              if(!hull||hull.length<4) continue;
+              var quad=quadFromHull(hull);
+              var score=scoreQuad(quad, comp.area);
+              if(score>bestScore){ bestScore=score; bestQuad=quad; }
+            }
+          }
+          var hq=houghQuads();
+          for(var hi=0; hi<hq.length; hi++){
+            var hArea=quadArea(hq[hi]);
+            var hScore=scoreQuad(hq[hi], hArea*0.90)*0.92;
+            if(hScore>bestScore){ bestScore=hScore; bestQuad=hq[hi]; }
           }
           if(!bestQuad) return null;
           return bestQuad.map(function(p){
