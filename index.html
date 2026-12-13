@@ -1980,6 +1980,34 @@
             for(i=0;i<n;i++) mm[i]=dist[i]>dt?1:0;
             masks.push(mm);
           });
+          /* paper is usually near-neutral (low saturation) and smooth, while
+             bedsheets/tables are warmer and textured */
+          var sat=new Float32Array(n);
+          for(i=0;i<n;i++) sat[i]=Math.max(R[i],G[i],B[i])-Math.min(R[i],G[i],B[i]);
+          var texSrc=new Float32Array(n);
+          for(i=0;i<n;i++) texSrc[i]=Math.min(grad[i],40);
+          var tex=boxBlur(texSrc,6);
+          [16,24].forEach(function(st){
+            var mm=new Uint8Array(n);
+            for(i=0;i<n;i++) mm[i]=sat[i]<st?1:0;
+            masks.push(mm);
+          });
+          [7,11].forEach(function(tt){
+            var mm=new Uint8Array(n);
+            for(i=0;i<n;i++) mm[i]=tex[i]<tt?1:0;
+            masks.push(mm);
+          });
+          var mSatTex=new Uint8Array(n);
+          for(i=0;i<n;i++) mSatTex[i]=(sat[i]<22&&tex[i]<10)?1:0;
+          masks.push(mSatTex);
+          /* edge-barrier variants: strong edges (page crease, page border) cut
+             merged regions apart so overlapping pages become separate blobs */
+          var mSatBar=new Uint8Array(n), mTexBar=new Uint8Array(n);
+          for(i=0;i<n;i++){
+            mSatBar[i]=(sat[i]<20&&grad[i]<26)?1:0;
+            mTexBar[i]=(tex[i]<10&&grad[i]<26)?1:0;
+          }
+          masks.push({data:mSatBar,barrier:true}); masks.push({data:mTexBar,barrier:true});
 
           /* morphological close then open via integral image */
           function morph(mask, r, dilate){
@@ -1995,7 +2023,11 @@
             }
             return out;
           }
-          function cleanMask(mask){
+          function cleanMask(mask, barrier){
+            if(barrier){
+              var mb=morph(mask,1,false); mb=morph(mb,1,true);
+              return mb;
+            }
             var r=Math.max(2, Math.round(Math.min(w,h)*0.006));
             var m=morph(mask,r,true); m=morph(m,r,false);   /* close: fill text holes */
             m=morph(m,2,false); m=morph(m,2,true);          /* open: kill specks */
@@ -2155,7 +2187,7 @@
             }
             /* rectangularity: blob should fill the quad */
             var rect=compArea/area;
-            if(rect<0.60||rect>1.08) return -1;
+            if(rect<0.60||rect>1.40) return -1;
             /* penalise corners glued to the image border (usually background) */
             var borderPenalty=1;
             for(k=0;k<4;k++){
@@ -2201,7 +2233,7 @@
             }
             var consistency=stepAbs>0?Math.abs(stepSum)/stepAbs:0;
             var stepScore=stepCnt?Math.min(30, Math.abs(stepSum)/stepCnt):0;
-            var areaFactor=Math.min(1, Math.sqrt(ratio/0.30));
+            var areaFactor=Math.min(1, Math.pow(ratio/0.35,0.8));
             /* interior should look like paper: mostly smooth, text aside.
                Patterned background inside the quad raises mean gradient. */
             var inGrad=0, inCnt=0;
@@ -2215,12 +2247,17 @@
               }
             }
             var meanInGrad=inCnt?inGrad/inCnt:50;
-            var interiorFactor=Math.exp(-meanInGrad/22);
+            var interiorFactor=Math.exp(-meanInGrad/14);
             /* main document usually sits near the centre */
             var qcx=(q[0].x+q[1].x+q[2].x+q[3].x)/4, qcy=(q[0].y+q[1].y+q[2].y+q[3].y)/4;
             var cdx=(qcx-w/2)/w, cdy=(qcy-h/2)/h;
             var centerFactor=Math.exp(-(cdx*cdx+cdy*cdy)*1.6);
-            return (edge+stepScore*1.4)*(0.35+0.65*consistency)*Math.pow(Math.min(rect,1),4)*angleFactor*borderPenalty*areaFactor*interiorFactor*centerFactor;
+            /* document aspect prior: A4/book page ~1.41, ID card ~1.59 */
+            var sideA=(Math.hypot(q[1].x-q[0].x,q[1].y-q[0].y)+Math.hypot(q[2].x-q[3].x,q[2].y-q[3].y))/2;
+            var sideB=(Math.hypot(q[3].x-q[0].x,q[3].y-q[0].y)+Math.hypot(q[2].x-q[1].x,q[2].y-q[1].y))/2;
+            var aspect=Math.max(sideA,sideB)/Math.max(1,Math.min(sideA,sideB));
+            var aspectFactor=Math.exp(-Math.pow((aspect-1.45)/0.42,2)*0.55);
+            return (edge+stepScore*1.4)*(0.35+0.65*consistency)*(rect<=1?Math.pow(rect,4):Math.exp(-(rect-1)*2.5))*angleFactor*borderPenalty*areaFactor*interiorFactor*centerFactor*aspectFactor;
           }
 
 
@@ -2296,15 +2333,77 @@
             return quads;
           }
 
+
+          /* snap each side to the strongest brightness step nearby */
+          function sideStepScore(a,b){
+            var ex=b.x-a.x, ey=b.y-a.y, el=Math.sqrt(ex*ex+ey*ey)||1;
+            var nx=-ey/el, ny=ex/el;
+            var sum=0, absSum=0, cnt=0, gradSum=0, satSum=0, satAbs=0, outSat=0, outTex=0, inTex=0;
+            var steps=Math.max(10, Math.round(el/4));
+            for(var s=1;s<steps;s++){
+              var bx=a.x+ex*s/steps, by=a.y+ey*s/steps;
+              var ix=Math.round(bx+nx*8), iy=Math.round(by+ny*8);
+              var ox=Math.round(bx-nx*8), oy=Math.round(by-ny*8);
+              if(ix<0||ix>=w||iy<0||iy>=h||ox<0||ox>=w||oy<0||oy>=h) continue;
+              var step=gray[iy*w+ix]-gray[oy*w+ox];
+              sum+=step; absSum+=Math.abs(step); cnt++;
+              var satStep=sat[iy*w+ix]-sat[oy*w+ox];
+              satSum+=satStep; satAbs+=Math.abs(satStep);
+              outSat+=sat[oy*w+ox]; outTex+=tex[oy*w+ox]; inTex+=tex[iy*w+ix];
+              var gx2=Math.round(bx), gy2=Math.round(by);
+              if(gx2>=0&&gx2<w&&gy2>=0&&gy2<h) gradSum+=Math.min(grad[gy2*w+gx2],50);
+            }
+            if(!cnt) return -1;
+            var consistency=absSum>0?Math.abs(sum)/absSum:0;
+            var satCons=satAbs>0?Math.abs(satSum)/satAbs:0;
+            var coverage=cnt/steps;
+            return ((Math.abs(sum)/cnt)*(0.4+0.6*consistency)
+                 + (Math.abs(satSum)/cnt)*(0.4+0.6*satCons)*1.6
+                 + gradSum/cnt*0.22
+                 + Math.min(outSat/cnt,40)*0.10
+                 + Math.min(outTex/cnt,20)*0.12
+                 - Math.min(inTex/cnt,20)*0.06)*coverage;
+          }
+          function refineQuad(q){
+            var corners=q.map(function(p){return {x:p.x,y:p.y};});
+            var maxShift=Math.min(w,h)*0.20;
+            for(var iter=0; iter<2; iter++){
+              for(var side=0; side<4; side++){
+                var a=corners[side], b=corners[(side+1)%4];
+                var ex=b.x-a.x, ey=b.y-a.y, el=Math.sqrt(ex*ex+ey*ey)||1;
+                var nx=-ey/el, ny=ex/el;
+                var cxq=(corners[0].x+corners[1].x+corners[2].x+corners[3].x)/4;
+                var cyq=(corners[0].y+corners[1].y+corners[2].y+corners[3].y)/4;
+                var midx=(a.x+b.x)/2, midy=(a.y+b.y)/2;
+                if((cxq-midx)*nx+(cyq-midy)*ny<0){ nx=-nx; ny=-ny; } /* inward */
+                var bestOff=0, bestScore=sideStepScore(a,b);
+                for(var off=-maxShift; off<=maxShift; off+=3){
+                  if(Math.abs(off)<3) continue;
+                  var a2={x:a.x+nx*off,y:a.y+ny*off}, b2={x:b.x+nx*off,y:b.y+ny*off};
+                  var sc=sideStepScore(a2,b2)-Math.max(0,off)*0.02+Math.max(0,-off)*0.003;
+                  if(sc>bestScore){ bestScore=sc; bestOff=off; }
+                }
+                if(bestOff!==0){
+                  /* move the two corners of this side along inward normal;
+                     adjacent sides follow via shared corners */
+                  corners[side]={x:a.x+nx*bestOff,y:a.y+ny*bestOff};
+                  corners[(side+1)%4]={x:b.x+nx*bestOff,y:b.y+ny*bestOff};
+                }
+              }
+            }
+            return corners;
+          }
+
           var bestQuad=null, bestScore=0, seenMasks={};
           for(var mi=0; mi<masks.length; mi++){
+            var maskData=masks[mi].data||masks[mi], isBarrier=!!masks[mi].barrier;
             var fg=0, hash=0;
-            for(i=0;i<n;i++){ fg+=masks[mi][i]; if(i%997===0) hash=hash*31+masks[mi][i]; }
+            for(i=0;i<n;i++){ fg+=maskData[i]; if(i%997===0) hash=hash*31+maskData[i]; }
             if(fg<n*0.08||fg>n*0.99) continue;
-            var key=fg+":"+hash;
+            var key=fg+":"+hash+":"+(isBarrier?1:0);
             if(seenMasks[key]) continue;
             seenMasks[key]=1;
-            var cleaned=cleanMask(masks[mi]);
+            var cleaned=cleanMask(maskData, isBarrier);
             var comps=topComponents(cleaned, 4);
             for(var ci=0; ci<comps.length; ci++){
               var comp=comps[ci];
@@ -2313,6 +2412,11 @@
               if(!hull||hull.length<4) continue;
               var quad=quadFromHull(hull);
               var score=scoreQuad(quad, comp.area);
+              if(score>0){
+                var rq=refineQuad(quad);
+                var rs=scoreQuad(rq, Math.min(comp.area, quadArea(rq)*0.95));
+                if(rs>score){ quad=rq; score=rs; }
+              }
               if(score>bestScore){ bestScore=score; bestQuad=quad; }
             }
           }
@@ -2320,6 +2424,11 @@
           for(var hi=0; hi<hq.length; hi++){
             var hArea=quadArea(hq[hi]);
             var hScore=scoreQuad(hq[hi], hArea*0.90)*0.92;
+            if(hScore>bestScore*0.6&&hScore>0){
+              var hrq=refineQuad(hq[hi]);
+              var hrs=scoreQuad(hrq, quadArea(hrq)*0.90)*0.92;
+              if(hrs>hScore){ hq[hi]=hrq; hScore=hrs; }
+            }
             if(hScore>bestScore){ bestScore=hScore; bestQuad=hq[hi]; }
           }
           if(!bestQuad) return null;
@@ -2341,6 +2450,69 @@
           } catch(e){ return null; }
         }
 
+
+        /* ---- ML document corners: DocAligner LCNet100 (Apache-2.0,
+           DocsaidLab), 4.8 MB ONNX run in-browser via onnxruntime-web.
+           Letterboxed 256x256 input, per-corner heatmaps out. Falls
+           back to the classic detector when the model cannot load or
+           is not confident. Photo never leaves the device. ---- */
+        var docAlignerPromise = null;
+        async function autoDetectCornersML(img){
+          var ort = await ppLoadOrt();
+          if(!ort) return null;
+          if(!docAlignerPromise){
+            try { ort.env.wasm.wasmPaths = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/"; } catch(e) {}
+            docAlignerPromise = ort.InferenceSession.create(
+              "https://huggingface.co/kittypdf/DocAligner-ONNX/resolve/main/docaligner-lcnet100.onnx",
+              { executionProviders: ["wasm"] });
+          }
+          var session = await docAlignerPromise;
+          var W = img.naturalWidth, H = img.naturalHeight;
+          var scale = 256 / Math.max(W, H);
+          var nw = Math.round(W * scale), nh = Math.round(H * scale);
+          var padX = Math.floor((256 - nw) / 2), padY = Math.floor((256 - nh) / 2);
+          var cv = document.createElement("canvas"); cv.width = 256; cv.height = 256;
+          var cx = cv.getContext("2d", { willReadFrequently: true });
+          cx.fillStyle = "#000"; cx.fillRect(0, 0, 256, 256);
+          cx.drawImage(img, padX, padY, nw, nh);
+          var d = cx.getImageData(0, 0, 256, 256).data;
+          var n = 256 * 256, rgb = new Float32Array(3 * n);
+          for(var i=0;i<n;i++){ rgb[i]=d[4*i]/255; rgb[n+i]=d[4*i+1]/255; rgb[2*n+i]=d[4*i+2]/255; }
+          var feeds = {};
+          feeds[session.inputNames[0]] = new ort.Tensor("float32", rgb, [1, 3, 256, 256]);
+          var out = await session.run(feeds);
+          var hm = out[session.outputNames[0]];
+          var hw = hm.dims[3], hh = hm.dims[2], data = hm.data;
+          var pts = [], minConf = 1;
+          for(var c=0;c<4;c++){
+            var base = c * hw * hh, maxV = 0, sumW = 0, sumX = 0, sumY = 0;
+            for(var y=0;y<hh;y++) for(var x=0;x<hw;x++){
+              var v = data[base + y*hw + x];
+              if(v > maxV) maxV = v;
+              if(v > 0.3){ sumW += v; sumX += x * v; sumY += y * v; }
+            }
+            if(maxV < minConf) minConf = maxV;
+            if(sumW <= 0) return null;
+            var px = (sumX / sumW) / hw * 256, py = (sumY / sumW) / hh * 256;
+            pts.push({
+              x: Math.max(0, Math.min(1, (px - padX) / scale / W)),
+              y: Math.max(0, Math.min(1, (py - padY) / scale / H))
+            });
+          }
+          if(minConf < 0.35) return null;
+          var area = 0;
+          for(var k=0;k<4;k++){ var a=pts[k], b=pts[(k+1)%4]; area += a.x*b.y - b.x*a.y; }
+          area = Math.abs(area / 2);
+          if(area < 0.08 || area > 0.99) return null;
+          return pts;
+        }
+        async function autoDetectCornersSmart(img){
+          try {
+            var ml = await autoDetectCornersML(img);
+            if(ml) return ml;
+          } catch(e) {}
+          return autoDetectCorners(img);
+        }
 
         /* ---- perspective warp (grid of affine triangles) ---- */
         function lerpPt(a, b, t){ return { x:a.x+(b.x-a.x)*t, y:a.y+(b.y-a.y)*t }; }
@@ -2842,15 +3014,17 @@
           refreshScanUI();
           toast("ক্রপ প্রয়োগ হয়েছে — বাঁক সোজা হয়ে গেছে");
         });
-        $("cropAuto").addEventListener("click", function(){
+        $("cropAuto").addEventListener("click", async function(){
           var pg = curPage(); if(!pg) return;
-          var found = autoDetectCorners(pg.img);
+          toast("অটো ক্রপ হচ্ছে…");
+          var found = await autoDetectCornersSmart(pg.img);
           if(found){ cropPts = found; syncCropOverlay(); toast("অটো ক্রপে কিনারা পাওয়া গেছে"); }
           else toast("অটো ক্রপে কিনারা ধরা যায়নি — কোণাগুলো নিজে টেনে বসান");
         });
-        $("scanAutoCrop").addEventListener("click", function(){
+        $("scanAutoCrop").addEventListener("click", async function(){
           var pg = curPage(); if(!pg) return;
-          var found = autoDetectCorners(pg.img);
+          toast("অটো ক্রপ হচ্ছে…");
+          var found = await autoDetectCornersSmart(pg.img);
           if(found){ pg.corners = found; refreshScanUI(); toast("অটো ক্রপ হয়ে গেছে"); }
           else { toast("কিনারা ধরা যায়নি — ম্যানুয়াল ক্রপ চেষ্টা করুন"); openCropEditor(); }
         });
@@ -4474,10 +4648,11 @@
             img.src = cv.toDataURL("image/jpeg", 0.92);
           });
           /* ---- crop: same auto-detect + warp engine as the scan tool ---- */
-          $("idAutoCrop" + pre).addEventListener("click", function(){
+          $("idAutoCrop" + pre).addEventListener("click", async function(){
             var s = idc[which];
             if(!s.img) return;
-            var found = autoDetectCorners(s.img);
+            toast("অটো ক্রপ হচ্ছে…");
+            var found = await autoDetectCornersSmart(s.img);
             if(found){ idWarpCrop(which, found); toast("অটো ক্রপ হয়ে গেছে"); }
             else { toast("কিনারা ধরা যায়নি — ম্যানুয়াল ক্রপ চেষ্টা করুন"); openIdCrop(which); }
           });
