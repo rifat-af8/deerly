@@ -1026,8 +1026,8 @@
                 <div class="ctl-group" data-acc="mode">
                   <span class="ctl-label">স্ক্যান মোড</span>
                   <div class="seg" id="scanModes">
-                    <button type="button" data-mode="bw" class="on">সাদা-কালো স্ক্যান</button>
-                    <button type="button" data-mode="color">রঙিন পরিষ্কার</button>
+                    <button type="button" data-mode="bw">সাদা-কালো স্ক্যান</button>
+                    <button type="button" data-mode="color" class="on">রঙিন পরিষ্কার</button>
                     <button type="button" data-mode="orig">আসল ছবি</button>
                   </div>
                 </div>
@@ -1793,7 +1793,7 @@
           try { window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"; } catch(e) {}
         }
 
-        var scan = { pages: [], cur: 0, editing: false, scope: "single", defaultMode: "bw", printScale: 100, printX: 0, printY: 0 };
+        var scan = { pages: [], cur: 0, editing: false, scope: "single", defaultMode: "color", printScale: 100, printX: 0, printY: 0 };
         var scanCanvas = $("scanCanvas");
 
         function curPage(){ return scan.pages[scan.cur] || null; }
@@ -1816,7 +1816,7 @@
         }
 
         function scanFilter(pg){
-          pg = pg ? pageAdj(pg) : { bright:0, contrast:0, mode:"bw" };
+          pg = pg ? pageAdj(pg) : { bright:0, contrast:0, mode:"color" };
           var b = 100 + (+pg.bright), c = 100 + (+pg.contrast);
           if(pg.mode === "bw")    return "grayscale(1) contrast(" + Math.max(20, c+30) + "%) brightness(" + Math.min(165, b+10) + "%)";
           if(pg.mode === "color") return "saturate(1.3) contrast(" + Math.max(20, c+12) + "%) brightness(" + Math.min(155, b+4) + "%)";
@@ -2262,11 +2262,15 @@
         }
 
         /* ---- adding pages: images (bulk) + PDF ---- */
-        function addPageFromDataURL(dataURL, silent){
+        function addPageFromDataURL(dataURL, silent, autoCrop){
           return new Promise(function(resolve){
             var img = new Image();
             img.onload = function(){
-              var corners = autoDetectCorners(img) || fullCorners();
+              /* uploads are NOT auto-cropped (user choice) — full frame;
+                 user can tap অটো ক্রপ / ম্যানুয়াল ক্রপ when wanted.
+                 Only the sample page passes autoCrop to demo the feature. */
+              var corners = autoCrop ? (autoDetectCorners(img) || fullCorners())
+                                     : [{x:0,y:0},{x:1,y:0},{x:1,y:1},{x:0,y:1}];
               scan.pages.push({ dataURL:dataURL, img:img, corners:corners, bright:0, contrast:0, darken:0, mode:scan.defaultMode, printScale:100, printX:0, printY:0 });
               resolve(true);
             };
@@ -2621,15 +2625,24 @@
           ctx.translate(cv.width/2, cv.height/2);
           ctx.rotate(dir * Math.PI/2);
           ctx.drawImage(pg.img, -pg.img.naturalWidth/2, -pg.img.naturalHeight/2);
-          addPageReplace(cv.toDataURL("image/jpeg", 0.92));
+          /* rotate the crop corners with the image (no re-detection) */
+          var oc = pg.corners, nc;
+          if(dir > 0){ /* clockwise: (x,y) -> (1-y, x) */
+            var t = oc.map(function(p){ return { x: 1 - p.y, y: p.x }; });
+            nc = [t[3], t[0], t[1], t[2]];
+          } else {     /* counter-clockwise: (x,y) -> (y, 1-x) */
+            var t2 = oc.map(function(p){ return { x: p.y, y: 1 - p.x }; });
+            nc = [t2[1], t2[2], t2[3], t2[0]];
+          }
+          addPageReplace(cv.toDataURL("image/jpeg", 0.92), nc);
         }
-        function addPageReplace(dataURL){
+        function addPageReplace(dataURL, corners){
           var img = new Image();
           img.onload = function(){
             var pg = curPage();
             pg.dataURL = dataURL; pg.img = img;
             pg.ver = (pg.ver || 0) + 1;
-            pg.corners = autoDetectCorners(img) || fullCorners();
+            if(corners) pg.corners = corners;
             refreshScanUI();
           };
           img.src = dataURL;
@@ -3305,7 +3318,7 @@
           s.shadowColor = "rgba(0,0,0,.5)"; s.shadowBlur = 48; s.shadowOffsetY = 20;
           s.drawImage(page, -420, -550, 840, 1101);
           s.restore();
-          addPageFromDataURL(scene.toDataURL("image/png")).then(function(){
+          addPageFromDataURL(scene.toDataURL("image/png"), false, true).then(function(){
             scan.cur = scan.pages.length - 1;
             refreshScanUI();
             toast("নমুনা পাতা যোগ হয়েছে — অটো ক্রপে বাঁক সোজা হয়ে গেছে");
