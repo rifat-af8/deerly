@@ -4245,6 +4245,7 @@
           $("ppZoom").value = 100; $("ppZoomOut").textContent = bn(100) + "%";
           $("ppDrop").hidden = true;
           ppCanvas.hidden = false;
+          ppPreloadBg(); /* start model download in background */
           $("ppChangeWrap").hidden = false;
           syncPPUI();
           renderPP();
@@ -4366,26 +4367,60 @@
         }
         $("ppCropImg").addEventListener("load", syncPPCropOverlay);
 
-        /* ---- one-click background removal (in-browser AI, no upload) ---- */
-        var ppBgLib = null;
+        /* ---- one-click background removal (in-browser AI, no upload) ----
+           Speed: WebGPU when available, multithreaded WASM via COOP/COEP
+           headers (vercel.json), model preloaded once a photo is loaded. */
+        var ppBgLib = null, ppBgPreload = null, ppBgDevice = null;
+        async function ppEnsureBgLib(){
+          if(!ppBgLib){
+            var mod = await import("https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm");
+            ppBgLib = mod.removeBackground || mod.default;
+            ppBgLib._preload = mod.preload || null;
+            if(typeof ppBgLib !== "function") throw new Error("lib");
+          }
+          return ppBgLib;
+        }
+        async function ppPickDevice(){
+          if(ppBgDevice) return ppBgDevice;
+          ppBgDevice = "cpu";
+          try {
+            if(navigator.gpu && await navigator.gpu.requestAdapter()) ppBgDevice = "gpu";
+          } catch(err){}
+          return ppBgDevice;
+        }
+        function ppPreloadBg(){
+          if(ppBgPreload) return;
+          ppBgPreload = (async function(){
+            var lib = await ppEnsureBgLib();
+            var dev = await ppPickDevice();
+            if(lib._preload) await lib._preload({ device: dev, model: "isnet_fp16" });
+          })().catch(function(){ ppBgPreload = null; });
+        }
         $("ppRemoveBg").addEventListener("click", async function(){
           if(!pp.img || pp.busy) return;
           pp.busy = true; syncPPUI();
           syncPPBusy("প্রথমবার একটু সময় লাগবে — দয়া করে অপেক্ষা করুন");
           try {
-            if(!ppBgLib){
-              var mod = await import("https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm");
-              ppBgLib = mod.removeBackground || mod.default;
-              if(typeof ppBgLib !== "function") throw new Error("lib");
-            }
+            var lib = await ppEnsureBgLib();
+            var dev = await ppPickDevice();
             var base = ppBaseCanvas();
             var blob = await new Promise(function(res){ base.toBlob(res, "image/png"); });
-            var out = await ppBgLib(blob, {
+            var cfg = {
+              device: dev,
+              model: "isnet_fp16",
               output: { format: "image/png", quality: 0.95 },
               progress: function(key, cur, tot){
                 if(tot > 0) syncPPBusy("ব্যাকগ্রাউন্ড রিমুভ হচ্ছে " + bn(Math.round(cur / tot * 100)) + "%");
               }
-            });
+            };
+            var out;
+            try {
+              out = await lib(blob, cfg);
+            } catch(gpuErr){
+              if(dev !== "gpu") throw gpuErr;
+              ppBgDevice = "cpu"; cfg.device = "cpu";
+              out = await lib(blob, cfg);
+            }
             var url = URL.createObjectURL(out);
             var img = new Image();
             await new Promise(function(res, rej){ img.onload = res; img.onerror = rej; img.src = url; });
