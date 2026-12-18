@@ -637,8 +637,7 @@
     .topbar .mark, .topbar .wordmark{cursor:pointer}
 
     .tools-head, .tabs{display:none}
-    .topbar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
-    .topnav{display:flex;gap:6px;margin:0;align-items:center;flex-wrap:wrap;justify-content:center}
+    .topnav{display:flex;gap:6px;margin-left:auto;align-items:center;flex-wrap:wrap;justify-content:flex-end}
     .btn-small.on{background:var(--teal);color:#fff;border-color:var(--teal)}
     .seg button:disabled{opacity:.45;cursor:not-allowed}
     input[type="color"]{width:46px;height:34px;padding:2px;border:1px solid #d7e0dc;border-radius:7px;background:#fff;cursor:pointer}
@@ -649,13 +648,13 @@
     .id-frame canvas{display:block;width:100%;height:auto;touch-action:none;cursor:grab}
     .id-frame canvas:active{cursor:grabbing}
     .id-frame .drop{min-height:220px}
-    .topnav a{padding:8px 14px;border-radius:12px;text-decoration:none;color:var(--ink-soft);font-weight:600;font-size:.95rem;white-space:nowrap}
+    .topnav a{padding:9px 15px;border-radius:12px;text-decoration:none;color:var(--ink);font-weight:800;font-size:1.02rem;white-space:nowrap}
     .topnav a:hover{background:var(--surface-muted,#eef2f2)}
     .topnav a.active{background:var(--teal);color:#fff}
     .topbar{position:relative}
     .burger{display:none}
     @media (max-width:640px){
-      .burger{display:grid;place-items:center;align-content:center;gap:5px;justify-self:end;grid-column:3;width:46px;height:46px;padding:0;cursor:pointer;background:var(--surface);border:1.5px solid var(--line);border-radius:10px}
+      .burger{display:grid;place-items:center;align-content:center;gap:5px;margin-left:auto;width:46px;height:46px;padding:0;cursor:pointer;background:var(--surface);border:1.5px solid var(--line);border-radius:10px}
       .burger span{display:block;width:22px;height:2.5px;border-radius:2px;background:var(--ink);transition:transform .2s ease,opacity .2s ease}
       .topbar.open .burger span:nth-child(1){transform:translateY(7.5px) rotate(45deg)}
       .topbar.open .burger span:nth-child(2){opacity:0}
